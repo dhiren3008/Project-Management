@@ -50,5 +50,6 @@
       "priority": "Medium",
       "dueDate": "2026-12-18"
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
