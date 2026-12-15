@@ -26,17 +26,17 @@ const Sidebar = ({ isOpen, onClose }) => {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-slate-950 text-slate-200 flex flex-col transition-transform duration-200 md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0F1E33] text-slate-200 flex flex-col transition-transform duration-200 md:static md:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+            <div className="h-8 w-8 rounded-lg bg-[#B8945B] flex items-center justify-center text-[#0F1E33] font-bold text-sm">
               PM
             </div>
-            <span className="font-semibold text-white tracking-tight">
+            <span className="font-semibold text-[#F4F0E8] tracking-tight">
               Project Management
             </span>
           </div>
@@ -45,7 +45,7 @@ const Sidebar = ({ isOpen, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 md:hidden"
+            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 md:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -53,7 +53,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
         {/* Navigation Links */}
         <nav className="flex-1 px-3 py-5">
-          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-[#B8945B]/80">
             Main Menu
           </p>
 
@@ -69,8 +69,8 @@ const Sidebar = ({ isOpen, onClose }) => {
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                         isActive
-                          ? "bg-slate-800 text-white"
-                          : "text-slate-400 hover:text-white hover:bg-slate-900"
+                          ? "bg-white/10 text-[#F4F0E8] border-l-2 border-[#B8945B]"
+                          : "text-slate-300 hover:text-[#F4F0E8] hover:bg-white/5"
                       }`
                     }
                   >

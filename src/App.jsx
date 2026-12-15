@@ -17,16 +17,16 @@ function App() {
           <Route
             path="*"
             element={
-              <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-2">
-                <h2 className="text-xl font-semibold text-slate-900">
+              <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-6 space-y-2">
+                <h2 className="text-xl font-semibold text-[#0F1E33]">
                   Page Not Found
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#0F1E33]/70">
                   The page you are looking for does not exist.
                 </p>
                 <Link
                   to="/"
-                  className="inline-block text-sm font-medium text-indigo-600 hover:underline"
+                  className="inline-block text-sm font-medium text-[#0F1E33] underline hover:text-[#B8945B]"
                 >
                   Go back to Dashboard
                 </Link>

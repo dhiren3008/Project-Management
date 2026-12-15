@@ -7,13 +7,13 @@ const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex bg-slate-950">
+    <div className="min-h-screen flex bg-[#0F1E33]">
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0 bg-slate-50 md:my-2 md:mr-2 md:rounded-2xl overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F4F0E8] md:my-2 md:mr-2 md:rounded-2xl overflow-hidden">
         <Navbar onMenuClick={() => setSidebarOpen(true)} />
 
         <main className="flex-1 p-4 md:p-6">
