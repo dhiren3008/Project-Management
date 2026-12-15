@@ -1,13 +1,42 @@
-import { useState } from 'react'
-import './App.css'
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import DashboardLayout from "./components/layout/DashboardLayout";
+import DashboardPage from "./pages/DashboardPage";
+import TaskPage from "./pages/TaskPage";
+import ProjectPage from "./pages/ProjectPage";
+import TeamPage from "./pages/TeamPage";
 
 function App() {
-  
   return (
-    <>
-
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route element={<DashboardLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="tasks" element={<TaskPage />} />
+          <Route path="projects" element={<ProjectPage />} />
+          <Route path="team" element={<TeamPage />} />
+          <Route
+            path="*"
+            element={
+              <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-2">
+                <h2 className="text-xl font-semibold text-slate-900">
+                  Page Not Found
+                </h2>
+                <p className="text-sm text-slate-500">
+                  The page you are looking for does not exist.
+                </p>
+                <Link
+                  to="/"
+                  className="inline-block text-sm font-medium text-indigo-600 hover:underline"
+                >
+                  Go back to Dashboard
+                </Link>
+              </div>
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
