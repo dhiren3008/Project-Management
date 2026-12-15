@@ -211,7 +211,7 @@ const TeamPage = () => {
           </div>
 
           {/* Pagination Bar */}
-          <div className="flex items-center justify-center gap-4 pt-2">
+          <div className="flex items-center justify-end gap-4 pt-2">
             <button
               type="button"
               disabled={safePage === 1}
