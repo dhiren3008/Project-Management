@@ -13,6 +13,76 @@
       "description": "Build the first version of the customer task tracker app.",
       "status": "Planned",
       "createdAt": "2026-12-12"
+    },
+    {
+      "id": "1",
+      "name": "Website Redesign",
+      "description": "Refresh the company landing page and mobile navigation.",
+      "status": "Active",
+      "createdAt": "2026-12-10"
+    },
+    {
+      "id": "2",
+      "name": "Mobile App MVP",
+      "description": "Build the first version of the customer task tracker app.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
+    },
+    {
+      "id": "1",
+      "name": "Website Redesign",
+      "description": "Refresh the company landing page and mobile navigation.",
+      "status": "Active",
+      "createdAt": "2026-12-10"
+    },
+    {
+      "id": "2",
+      "name": "Mobile App MVP",
+      "description": "Build the first version of the customer task tracker app.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
+    },
+    {
+      "id": "1",
+      "name": "Website Redesign",
+      "description": "Refresh the company landing page and mobile navigation.",
+      "status": "Active",
+      "createdAt": "2026-12-10"
+    },
+    {
+      "id": "2",
+      "name": "Mobile App MVP",
+      "description": "Build the first version of the customer task tracker app.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
+    },
+    {
+      "id": "1",
+      "name": "Website Redesign",
+      "description": "Refresh the company landing page and mobile navigation.",
+      "status": "Active",
+      "createdAt": "2026-12-10"
+    },
+    {
+      "id": "2",
+      "name": "Mobile App MVP",
+      "description": "Build the first version of the customer task tracker app.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
+    },
+    {
+      "id": "1",
+      "name": "Website Redesign",
+      "description": "Refresh the company landing page and mobile navigation.",
+      "status": "Active",
+      "createdAt": "2026-12-10"
+    },
+    {
+      "id": "2",
+      "name": "Mobile App MVP",
+      "description": "Build the first version of the customer task tracker app.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
     }
   ],
   "members": [
