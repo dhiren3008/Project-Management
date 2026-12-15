@@ -229,7 +229,7 @@ const ProjectPage = () => {
                       <h4 className="text-sm font-semibold text-[#0F1E33] truncate">
                         {project.name}
                       </h4>
-                      <p className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-[2rem]">
+                      <p className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8">
                         {project.description}
                       </p>
                     </div>

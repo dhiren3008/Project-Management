@@ -24,3 +24,33 @@ export const validateProject = (values) => {
 
   return errors;
 };
+
+// Simple email format check for beginner-friendly validation
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const validateMember = (values) => {
+  const errors = {};
+  const name = values.name ? values.name.trim() : "";
+  const role = values.role ? values.role.trim() : "";
+  const email = values.email ? values.email.trim() : "";
+
+  if (!name) {
+    errors.name = "Member name is required.";
+  } else if (name.length < 2) {
+    errors.name = "Name must be at least 2 characters.";
+  }
+
+  if (!role) {
+    errors.role = "Role is required.";
+  } else if (role.length < 2) {
+    errors.role = "Role must be at least 2 characters.";
+  }
+
+  if (!email) {
+    errors.email = "Email is required.";
+  } else if (!EMAIL_REGEX.test(email)) {
+    errors.email = "Please enter a valid email address.";
+  }
+
+  return errors;
+};
