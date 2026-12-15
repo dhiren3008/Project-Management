@@ -11,78 +11,36 @@
       "id": "2",
       "name": "Mobile App MVP",
       "description": "Build the first version of the customer task tracker app.",
+      "status": "Active",
+      "createdAt": "2026-12-11"
+    },
+    {
+      "id": "3",
+      "name": "Customer Portal",
+      "description": "Create a self-service billing and invoice portal for clients.",
+      "status": "Planned",
+      "createdAt": "2026-12-12"
+    },
+    {
+      "id": "4",
+      "name": "Design System Setup",
+      "description": "Standardize buttons, colors, modals, and card layouts.",
       "status": "Completed",
-      "createdAt": "2026-12-12"
+      "createdAt": "2026-12-05"
     },
     {
-      "id": "1",
-      "name": "Website Redesign",
-      "description": "Refresh the company landing page and mobile navigation.",
-      "status": "Active",
-      "createdAt": "2026-12-10"
-    },
-    {
-      "id": "2",
-      "name": "Mobile App MVP",
-      "description": "Build the first version of the customer task tracker app.",
+      "id": "5",
+      "name": "Analytics Dashboard",
+      "description": "Add weekly project completion and team workload metrics.",
       "status": "Planned",
-      "createdAt": "2026-12-12"
+      "createdAt": "2026-12-13"
     },
     {
-      "id": "1",
-      "name": "Website Redesign",
-      "description": "Refresh the company landing page and mobile navigation.",
-      "status": "Active",
-      "createdAt": "2026-12-10"
-    },
-    {
-      "id": "2",
-      "name": "Mobile App MVP",
-      "description": "Build the first version of the customer task tracker app.",
-      "status": "Planned",
-      "createdAt": "2026-12-12"
-    },
-    {
-      "id": "1",
-      "name": "Website Redesign",
-      "description": "Refresh the company landing page and mobile navigation.",
-      "status": "Active",
-      "createdAt": "2026-12-10"
-    },
-    {
-      "id": "2",
-      "name": "Mobile App MVP",
-      "description": "Build the first version of the customer task tracker app.",
-      "status": "Planned",
-      "createdAt": "2026-12-12"
-    },
-    {
-      "id": "1",
-      "name": "Website Redesign",
-      "description": "Refresh the company landing page and mobile navigation.",
-      "status": "Active",
-      "createdAt": "2026-12-10"
-    },
-    {
-      "id": "2",
-      "name": "Mobile App MVP",
-      "description": "Build the first version of the customer task tracker app.",
-      "status": "Planned",
-      "createdAt": "2026-12-12"
-    },
-    {
-      "id": "1",
-      "name": "Website Redesign",
-      "description": "Refresh the company landing page and mobile navigation.",
-      "status": "Active",
-      "createdAt": "2026-12-10"
-    },
-    {
-      "id": "2",
-      "name": "Mobile App MVP",
-      "description": "Build the first version of the customer task tracker app.",
-      "status": "Planned",
-      "createdAt": "2026-12-12"
+      "id": "6",
+      "name": "API Integration Audit",
+      "description": "Review Axios error handling and environment config for deployment.",
+      "status": "Completed",
+      "createdAt": "2026-12-08"
     }
   ],
   "members": [
@@ -97,6 +55,24 @@
       "name": "Priya Patel",
       "role": "UI/UX Designer",
       "email": "priya@example.com"
+    },
+    {
+      "id": "3",
+      "name": "Rohan Verma",
+      "role": "Backend Developer",
+      "email": "rohan@example.com"
+    },
+    {
+      "id": "4",
+      "name": "Sneha Nair",
+      "role": "QA Engineer",
+      "email": "sneha@example.com"
+    },
+    {
+      "id": "5",
+      "name": "Kabir Mehta",
+      "role": "Project Manager",
+      "email": "kabir@example.com"
     }
   ],
   "tasks": [
@@ -116,9 +92,49 @@
       "description": "Set up API client using environment variable.",
       "projectId": "2",
       "assigneeId": "1",
-      "status": "Todo",
+      "status": "Done",
       "priority": "Medium",
-      "dueDate": "2026-12-18"
+      "dueDate": "2026-12-14"
+    },
+    {
+      "id": "3",
+      "title": "Build task assignment form",
+      "description": "Add project and team member dropdowns with validation.",
+      "projectId": "2",
+      "assigneeId": "1",
+      "status": "Todo",
+      "priority": "High",
+      "dueDate": "2026-12-15"
+    },
+    {
+      "id": "4",
+      "title": "Review portal wireframes",
+      "description": "Check spacing and typography across mobile breakpoints.",
+      "projectId": "3",
+      "assigneeId": "5",
+      "status": "Todo",
+      "priority": "Low",
+      "dueDate": "2026-12-20"
+    },
+    {
+      "id": "5",
+      "title": "Test team CRUD endpoints",
+      "description": "Verify create, edit, and delete requests persist in db.json.",
+      "projectId": "6",
+      "assigneeId": "4",
+      "status": "In Progress",
+      "priority": "Medium",
+      "dueDate": "2026-12-15"
+    },
+    {
+      "id": "6",
+      "title": "Prepare API schema notes",
+      "description": "Document projects, members, and tasks JSON structure.",
+      "projectId": "5",
+      "assigneeId": "3",
+      "status": "Todo",
+      "priority": "Low",
+      "dueDate": "2026-12-22"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
