@@ -83,7 +83,6 @@
       "projectId": "1",
       "assigneeId": "2",
       "status": "In Progress",
-      "priority": "High",
       "dueDate": "2026-12-15"
     },
     {
@@ -93,7 +92,6 @@
       "projectId": "2",
       "assigneeId": "1",
       "status": "Done",
-      "priority": "Medium",
       "dueDate": "2026-12-14"
     },
     {
@@ -103,7 +101,6 @@
       "projectId": "2",
       "assigneeId": "1",
       "status": "Todo",
-      "priority": "High",
       "dueDate": "2026-12-15"
     },
     {
@@ -113,7 +110,6 @@
       "projectId": "3",
       "assigneeId": "5",
       "status": "Todo",
-      "priority": "Low",
       "dueDate": "2026-12-20"
     },
     {
@@ -123,7 +119,6 @@
       "projectId": "6",
       "assigneeId": "4",
       "status": "In Progress",
-      "priority": "Medium",
       "dueDate": "2026-12-15"
     },
     {
@@ -133,7 +128,6 @@
       "projectId": "5",
       "assigneeId": "3",
       "status": "Todo",
-      "priority": "Low",
       "dueDate": "2026-12-22"
     }
   ],
