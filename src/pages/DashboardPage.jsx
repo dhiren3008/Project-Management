@@ -15,7 +15,6 @@ import { fetchMembers } from "../redux/actions/teamActions";
 import { fetchTasks } from "../redux/actions/taskActions";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import TaskStatusChart from "../components/dashboard/TaskStatusChart";
-import TeamWorkloadChart from "../components/dashboard/TeamWorkloadChart";
 import ProjectHealthCard from "../components/dashboard/ProjectHealthCard";
 import { getTodayDate, isTaskOverdue } from "../utils/date";
 
@@ -166,18 +165,8 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Analytics Row: Team Workload Stacked Bar Chart + Task Status Donut */}
+      {/* Main Row: Today's & Overdue Tasks + Task Status Donut */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-        <TeamWorkloadChart
-          tasks={tasks}
-          members={members}
-          loading={isInitialLoading}
-        />
-        <TaskStatusChart tasks={tasks} loading={isInitialLoading} />
-      </div>
-
-      {/* Main Dashboard Grid: Today's & Overdue Tasks + Project Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Today's & Overdue Tasks Card */}
         <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
           <div className="flex items-center justify-between gap-2">
@@ -287,14 +276,16 @@ const DashboardPage = () => {
           )}
         </div>
 
-        {/* Project Summary & Health Card */}
-        <ProjectHealthCard
-          projects={projects}
-          tasks={tasks}
-          membersCount={activeMembersCount}
-          loading={isInitialLoading}
-        />
+        <TaskStatusChart tasks={tasks} loading={isInitialLoading} />
       </div>
+
+      {/* Project Summary & Health Card */}
+      <ProjectHealthCard
+        projects={projects}
+        tasks={tasks}
+        membersCount={activeMembersCount}
+        loading={isInitialLoading}
+      />
     </div>
   );
 };

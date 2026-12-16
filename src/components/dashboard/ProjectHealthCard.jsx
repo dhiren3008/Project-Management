@@ -103,33 +103,35 @@ const ProjectHealthCard = ({ projects, tasks, membersCount, loading }) => {
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F1E33]/55">
                 Task Progress
               </p>
-              {projectProgress.map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/tasks?project=${item.id}`}
-                  className="block space-y-1 group"
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span
-                      title={item.name}
-                      className="font-medium text-[#0F1E33] group-hover:underline truncate"
-                    >
-                      {item.name}
-                    </span>
-                    <span className="text-[11px] text-[#0F1E33]/65 tabular-nums shrink-0">
-                      {item.totalTasks > 0
-                        ? `${item.doneTasks}/${item.totalTasks} (${item.percent}%)`
-                        : `${item.percent}%`}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-[#0F1E33]/10 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#B8945B] transition-all"
-                      style={{ width: `${item.percent}%` }}
-                    />
-                  </div>
-                </Link>
-              ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
+                {projectProgress.map((item) => (
+                  <Link
+                    key={item.id}
+                    to={`/tasks?project=${item.id}`}
+                    className="block space-y-1 group"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span
+                        title={item.name}
+                        className="font-medium text-[#0F1E33] group-hover:underline truncate"
+                      >
+                        {item.name}
+                      </span>
+                      <span className="text-[11px] text-[#0F1E33]/65 tabular-nums shrink-0">
+                        {item.totalTasks > 0
+                          ? `${item.doneTasks}/${item.totalTasks} (${item.percent}%)`
+                          : `${item.percent}%`}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#0F1E33]/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#B8945B] transition-all"
+                        style={{ width: `${item.percent}%` }}
+                      />
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
 
