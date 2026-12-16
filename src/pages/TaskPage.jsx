@@ -22,6 +22,8 @@ import {
 import { fetchProjects } from "../redux/actions/projectActions";
 import { fetchMembers } from "../redux/actions/teamActions";
 import { paginateItems } from "../utils/pagination";
+import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
+import Pagination from "../components/common/Pagination";
 import TaskSkeleton from "../components/tasks/TaskSkeleton";
 import TaskModal from "../components/tasks/TaskModal";
 import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
@@ -50,14 +52,11 @@ const TaskPage = () => {
     loading: tasksLoading,
     error,
   } = useSelector((state) => state.tasks);
-  const { items: projects, loading: projectsLoading } = useSelector(
-    (state) => state.projects
-  );
-  const { items: members, loading: membersLoading } = useSelector(
-    (state) => state.team
-  );
+  const { items: projects } = useSelector((state) => state.projects);
+  const { items: members } = useSelector((state) => state.team);
 
-  const isLoading = tasksLoading || projectsLoading || membersLoading;
+  const [isInitialFetch, setIsInitialFetch] = useState(() => tasks.length === 0);
+  const showInitialSkeleton = isInitialFetch && tasksLoading && tasks.length === 0;
 
   // Modal & pagination state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -72,10 +71,22 @@ const TaskPage = () => {
   const [assigneeFilter, setAssigneeFilter] = useState("All");
   const [sortBy, setSortBy] = useState("dueDateAsc");
 
-  useEffect(() => {
+  const handleRetry = () => {
     dispatch(fetchTasks());
     dispatch(fetchProjects());
     dispatch(fetchMembers());
+  };
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(dispatch(fetchTasks())).finally(() => {
+      if (active) setIsInitialFetch(false);
+    });
+    dispatch(fetchProjects());
+    dispatch(fetchMembers());
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   // Simple lookup helpers for project and team member names
@@ -96,12 +107,14 @@ const TaskPage = () => {
     (t) => t.status === "In Progress"
   ).length;
   const doneCount = tasks.filter((t) => t.status === "Done").length;
+  const pct = (count) =>
+    totalCount > 0 ? `${Math.round((count / totalCount) * 100)}% of total` : "0% of total";
 
   const statCards = [
-    { label: "Total Tasks", value: totalCount, icon: ListTodo },
-    { label: "Todo", value: todoCount, icon: CheckSquare },
-    { label: "In Progress", value: inProgressCount, icon: Clock },
-    { label: "Done", value: doneCount, icon: CheckCircle2 },
+    { label: "Total Tasks", value: totalCount, icon: ListTodo, subtext: "All workspace" },
+    { label: "Todo", value: todoCount, icon: CheckSquare, subtext: pct(todoCount) },
+    { label: "In Progress", value: inProgressCount, icon: Clock, subtext: pct(inProgressCount) },
+    { label: "Done", value: doneCount, icon: CheckCircle2, subtext: pct(doneCount) },
   ];
 
   // Step 1: Filter tasks by search text, status, project, and assignee
@@ -181,6 +194,9 @@ const TaskPage = () => {
 
   const handleConfirmDelete = () => {
     if (deletingTask) {
+      if (paginatedItems.length === 1 && safePage > 1) {
+        setCurrentPage(safePage - 1);
+      }
       dispatch(deleteTask(deletingTask.id));
       setDeletingTask(null);
     }
@@ -207,39 +223,20 @@ const TaskPage = () => {
         </button>
       </div>
 
-      {/* 4 Horizontal Stats Cards (Skeleton while loading) */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
-            >
-              <div className="flex items-center justify-between">
-                <div className="h-3.5 w-24 bg-slate-200 rounded" />
-                <div className="h-4 w-4 bg-slate-200 rounded" />
-              </div>
-              <div className="h-7 w-12 bg-slate-200 rounded" />
-            </div>
-          ))}
-        </div>
+      {/* 4 Horizontal Stats Cards (Skeleton only on initial empty load) */}
+      {showInitialSkeleton ? (
+        <StatCardGridSkeleton />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {statCards.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
-              >
-                <div className="flex items-center justify-between text-[#0F1E33]/65">
-                  <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="h-4 w-4 text-[#B8945B]" />
-                </div>
-                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
-              </div>
-            );
-          })}
+          {statCards.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              icon={stat.icon}
+              subtext={stat.subtext}
+            />
+          ))}
         </div>
       )}
 
@@ -353,14 +350,23 @@ const TaskPage = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Failed to load tasks: {error}. Make sure <code>npm run server</code>{" "}
-          is running.
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-700">
+          <span>
+            Failed to load tasks: {error}. Make sure <code>npm run server</code>{" "}
+            is running.
+          </span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-red-300 bg-white text-xs font-medium text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {/* Loading Skeleton or Task Cards */}
-      {isLoading ? (
+      {showInitialSkeleton ? (
         <TaskSkeleton />
       ) : sortedTasks.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
@@ -452,31 +458,13 @@ const TaskPage = () => {
           </div>
 
           {/* Pagination Bar */}
-          <div className="flex items-center justify-end gap-4 pt-2">
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Prev
-            </button>
-
-            <span className="text-xs font-medium text-[#0F1E33]/75">
-              {safePage} of {totalPages} pages
-            </span>
-
-            <button
-              type="button"
-              disabled={safePage === totalPages}
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-              }
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Next
-            </button>
-          </div>
+          <Pagination
+            safePage={safePage}
+            totalPages={totalPages}
+            totalItems={sortedTasks.length}
+            pageSize={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         </>
       )}
 

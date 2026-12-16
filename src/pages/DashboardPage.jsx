@@ -12,6 +12,7 @@ import {
 import { fetchProjects } from "../redux/actions/projectActions";
 import { fetchMembers } from "../redux/actions/teamActions";
 import { fetchTasks } from "../redux/actions/taskActions";
+import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 
 // Get today's local date in YYYY-MM-DD format (matches <input type="date" /> and db.json)
 const getTodayDate = () => {
@@ -46,18 +47,31 @@ const DashboardPage = () => {
     error: tasksError,
   } = useSelector((state) => state.tasks);
 
+  const handleRetry = () => {
+    dispatch(fetchProjects());
+    dispatch(fetchMembers());
+    dispatch(fetchTasks());
+  };
+
   useEffect(() => {
     dispatch(fetchProjects());
     dispatch(fetchMembers());
     dispatch(fetchTasks());
   }, [dispatch]);
 
-  const isLoading = projectsLoading || membersLoading || tasksLoading;
+  const isInitialLoading =
+    (projectsLoading && projects.length === 0) ||
+    (membersLoading && members.length === 0) ||
+    (tasksLoading && tasks.length === 0);
   const error = projectsError || membersError || tasksError;
 
   const today = getTodayDate();
   const todaysTasks = tasks.filter((task) => task.dueDate === today);
   const completedTasksCount = tasks.filter((t) => t.status === "Done").length;
+  const completionRate =
+    tasks.length > 0
+      ? Math.round((completedTasksCount / tasks.length) * 100)
+      : 0;
 
   const activeProjectsCount = projects.filter(
     (p) => p.status === "Active"
@@ -80,10 +94,30 @@ const DashboardPage = () => {
   };
 
   const statCards = [
-    { label: "Total Projects", value: projects.length, icon: Folder },
-    { label: "Team Members", value: members.length, icon: Users },
-    { label: "Today's Tasks", value: todaysTasks.length, icon: Calendar },
-    { label: "Completed Tasks", value: completedTasksCount, icon: CheckCircle2 },
+    {
+      label: "Total Projects",
+      value: projects.length,
+      icon: Folder,
+      subtext: `${activeProjectsCount} active`,
+    },
+    {
+      label: "Team Members",
+      value: members.length,
+      icon: Users,
+      subtext: "Workspace team",
+    },
+    {
+      label: "Today's Tasks",
+      value: todaysTasks.length,
+      icon: Calendar,
+      subtext: todaysTasks.length === 1 ? "1 due today" : `${todaysTasks.length} due today`,
+    },
+    {
+      label: "Completed Tasks",
+      value: completedTasksCount,
+      icon: CheckCircle2,
+      subtext: `${completionRate}% of total`,
+    },
   ];
 
   return (
@@ -98,45 +132,35 @@ const DashboardPage = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Failed to load dashboard data: {error}. Make sure{" "}
-          <code>npm run server</code> is running.
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-700">
+          <span>
+            Failed to load dashboard data: {error}. Make sure{" "}
+            <code>npm run server</code> is running.
+          </span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-red-300 bg-white text-xs font-medium text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 
-      {/* Top 4 KPI Cards (Skeleton while loading) */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
-            >
-              <div className="flex items-center justify-between">
-                <div className="h-3 w-24 bg-slate-200 rounded" />
-                <div className="h-4 w-4 bg-slate-200 rounded" />
-              </div>
-              <div className="h-7 w-12 bg-slate-200 rounded" />
-            </div>
-          ))}
-        </div>
+      {/* Top 4 KPI Cards (Skeleton only on initial empty load) */}
+      {isInitialLoading ? (
+        <StatCardGridSkeleton />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {statCards.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
-              >
-                <div className="flex items-center justify-between text-[#0F1E33]/65">
-                  <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="h-4 w-4 text-[#B8945B]" />
-                </div>
-                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
-              </div>
-            );
-          })}
+          {statCards.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              icon={stat.icon}
+              subtext={stat.subtext}
+            />
+          ))}
         </div>
       )}
 
@@ -161,7 +185,7 @@ const DashboardPage = () => {
             </Link>
           </div>
 
-          {isLoading ? (
+          {isInitialLoading ? (
             <div className="space-y-2.5">
               {Array.from({ length: 3 }).map((_, index) => (
                 <div
@@ -239,7 +263,7 @@ const DashboardPage = () => {
             </Link>
           </div>
 
-          {isLoading ? (
+          {isInitialLoading ? (
             <div className="space-y-3 animate-pulse">
               <div className="h-10 bg-slate-200 rounded-lg" />
               <div className="h-10 bg-slate-200 rounded-lg" />

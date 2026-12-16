@@ -17,6 +17,8 @@ import {
   deleteProject,
 } from "../redux/actions/projectActions";
 import { paginateItems } from "../utils/pagination";
+import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
+import Pagination from "../components/common/Pagination";
 import ProjectSkeleton from "../components/projects/ProjectSkeleton";
 import ProjectModal from "../components/projects/ProjectModal";
 import DeleteProjectModal from "../components/projects/DeleteProjectModal";
@@ -51,22 +53,34 @@ const ProjectPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [sortBy, setSortBy] = useState("newest");
+  const [isInitialFetch, setIsInitialFetch] = useState(() => projects.length === 0);
 
   useEffect(() => {
-    dispatch(fetchProjects());
+    let active = true;
+    Promise.resolve(dispatch(fetchProjects())).finally(() => {
+      if (active) setIsInitialFetch(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
+
+  const showInitialSkeleton =
+    isInitialFetch && loading && projects.length === 0;
 
   // Calculate simple stats directly from the Redux projects list
   const totalCount = projects.length;
   const activeCount = projects.filter((p) => p.status === "Active").length;
   const completedCount = projects.filter((p) => p.status === "Completed").length;
   const plannedCount = projects.filter((p) => p.status === "Planned").length;
+  const pct = (count) =>
+    totalCount > 0 ? `${Math.round((count / totalCount) * 100)}% of total` : "0% of total";
 
   const statCards = [
-    { label: "Total Projects", value: totalCount, icon: Folder },
-    { label: "Active", value: activeCount, icon: Activity },
-    { label: "Completed", value: completedCount, icon: CheckCircle2 },
-    { label: "Planned", value: plannedCount, icon: Calendar },
+    { label: "Total Projects", value: totalCount, icon: Folder, subtext: "All workspace" },
+    { label: "Active", value: activeCount, icon: Activity, subtext: pct(activeCount) },
+    { label: "Completed", value: completedCount, icon: CheckCircle2, subtext: pct(completedCount) },
+    { label: "Planned", value: plannedCount, icon: Calendar, subtext: pct(plannedCount) },
   ];
 
   // Step 1: Filter projects by search text (name or description) and status
@@ -137,6 +151,9 @@ const ProjectPage = () => {
 
   const handleConfirmDelete = () => {
     if (deletingProject) {
+      if (paginatedItems.length === 1 && safePage > 1) {
+        setCurrentPage(safePage - 1);
+      }
       dispatch(deleteProject(deletingProject.id));
       setDeletingProject(null);
     }
@@ -163,39 +180,20 @@ const ProjectPage = () => {
         </button>
       </div>
 
-      {/* 4 Stats Cards in One Horizontal Row (Skeleton while loading) */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
-            >
-              <div className="flex items-center justify-between">
-                <div className="h-3.5 w-24 bg-slate-200 rounded" />
-                <div className="h-4 w-4 bg-slate-200 rounded" />
-              </div>
-              <div className="h-7 w-12 bg-slate-200 rounded" />
-            </div>
-          ))}
-        </div>
+      {/* 4 Stats Cards in One Horizontal Row (Skeleton only on initial empty load) */}
+      {showInitialSkeleton ? (
+        <StatCardGridSkeleton />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {statCards.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
-              >
-                <div className="flex items-center justify-between text-[#0F1E33]/65">
-                  <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="h-4 w-4 text-[#B8945B]" />
-                </div>
-                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
-              </div>
-            );
-          })}
+          {statCards.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              icon={stat.icon}
+              subtext={stat.subtext}
+            />
+          ))}
         </div>
       )}
 
@@ -273,14 +271,23 @@ const ProjectPage = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Failed to load projects: {error}. Make sure{" "}
-          <code>npm run server</code> is running.
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-700">
+          <span>
+            Failed to load projects: {error}. Make sure{" "}
+            <code>npm run server</code> is running.
+          </span>
+          <button
+            type="button"
+            onClick={() => dispatch(fetchProjects())}
+            className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-red-300 bg-white text-xs font-medium text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {/* Loading Skeleton or Compact Project Cards */}
-      {loading ? (
+      {showInitialSkeleton ? (
         <ProjectSkeleton />
       ) : sortedProjects.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
@@ -356,34 +363,14 @@ const ProjectPage = () => {
             })}
           </div>
 
-          {/* Pagination Bar (only shown when there is more than 1 page) */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-end gap-4 pt-2">
-              <button
-                type="button"
-                disabled={safePage === 1}
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Prev
-              </button>
-
-              <span className="text-xs font-medium text-[#0F1E33]/75">
-                {safePage} of {totalPages} pages
-              </span>
-
-              <button
-                type="button"
-                disabled={safePage === totalPages}
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                }
-                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          {/* Pagination Bar */}
+          <Pagination
+            safePage={safePage}
+            totalPages={totalPages}
+            totalItems={sortedProjects.length}
+            pageSize={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         </>
       )}
 

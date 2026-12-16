@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Briefcase,
+  CheckSquare,
   Mail,
   Pencil,
   Plus,
   Search,
   Trash2,
+  UserCheck,
   Users,
 } from "lucide-react";
 import {
@@ -15,7 +17,10 @@ import {
   updateMember,
   deleteMember,
 } from "../redux/actions/teamActions";
+import { fetchTasks } from "../redux/actions/taskActions";
 import { paginateItems } from "../utils/pagination";
+import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
+import Pagination from "../components/common/Pagination";
 import TeamSkeleton from "../components/team/TeamSkeleton";
 import TeamModal from "../components/team/TeamModal";
 import DeleteMemberModal from "../components/team/DeleteMemberModal";
@@ -35,30 +40,78 @@ const getInitials = (name = "") => {
 const TeamPage = () => {
   const dispatch = useDispatch();
   const { items: members, loading, error } = useSelector((state) => state.team);
+  const { items: tasks } = useSelector((state) => state.tasks);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [deletingMember, setDeletingMember] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isInitialFetch, setIsInitialFetch] = useState(() => members.length === 0);
 
   // Search, filter, and sort state
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
   const [sortBy, setSortBy] = useState("nameAsc");
 
-  useEffect(() => {
+  const handleRetry = () => {
     dispatch(fetchMembers());
+    dispatch(fetchTasks());
+  };
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve(dispatch(fetchMembers())).finally(() => {
+      if (active) setIsInitialFetch(false);
+    });
+    dispatch(fetchTasks());
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
-  // Calculate simple stats directly from the Redux team list
+  const showInitialSkeleton =
+    isInitialFetch && loading && members.length === 0;
+
+  // Calculate team stats directly from Redux team & task slices
   const totalMembers = members.length;
   const uniqueRoles = new Set(
     members.map((member) => member.role?.trim().toLowerCase()).filter(Boolean)
   ).size;
+  const memberIds = new Set(members.map((member) => member.id));
+  const assignedTasks = tasks.filter((task) => memberIds.has(task.assigneeId));
+  const activeContributors = new Set(
+    assignedTasks.map((task) => task.assigneeId)
+  ).size;
+  const contributorRate =
+    totalMembers > 0
+      ? Math.round((activeContributors / totalMembers) * 100)
+      : 0;
 
   const statCards = [
-    { label: "Total Members", value: totalMembers, icon: Users },
-    { label: "Unique Roles", value: uniqueRoles, icon: Briefcase },
+    {
+      label: "Total Members",
+      value: totalMembers,
+      icon: Users,
+      subtext: "Workspace roster",
+    },
+    {
+      label: "Unique Roles",
+      value: uniqueRoles,
+      icon: Briefcase,
+      subtext: "Specialties",
+    },
+    {
+      label: "Assigned Tasks",
+      value: assignedTasks.length,
+      icon: CheckSquare,
+      subtext: `${tasks.length} total tasks`,
+    },
+    {
+      label: "Active Contributors",
+      value: activeContributors,
+      icon: UserCheck,
+      subtext: `${contributorRate}% of team`,
+    },
   ];
 
   // Build a unique list of roles for the dropdown
@@ -135,6 +188,9 @@ const TeamPage = () => {
 
   const handleConfirmDelete = () => {
     if (deletingMember) {
+      if (paginatedItems.length === 1 && safePage > 1) {
+        setCurrentPage(safePage - 1);
+      }
       dispatch(deleteMember(deletingMember.id));
       setDeletingMember(null);
     }
@@ -161,39 +217,20 @@ const TeamPage = () => {
         </button>
       </div>
 
-      {/* Horizontal Stats Cards (Skeleton while loading) */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {Array.from({ length: statCards.length }).map((_, index) => (
-            <div
-              key={index}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
-            >
-              <div className="flex items-center justify-between">
-                <div className="h-3.5 w-24 bg-slate-200 rounded" />
-                <div className="h-4 w-4 bg-slate-200 rounded" />
-              </div>
-              <div className="h-7 w-12 bg-slate-200 rounded" />
-            </div>
-          ))}
-        </div>
+      {/* Horizontal Stats Cards (Skeleton only on initial empty load) */}
+      {showInitialSkeleton ? (
+        <StatCardGridSkeleton />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {statCards.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={stat.label}
-                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
-              >
-                <div className="flex items-center justify-between text-[#0F1E33]/65">
-                  <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="h-4 w-4 text-[#B8945B]" />
-                </div>
-                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
-              </div>
-            );
-          })}
+          {statCards.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              icon={stat.icon}
+              subtext={stat.subtext}
+            />
+          ))}
         </div>
       )}
 
@@ -273,14 +310,23 @@ const TeamPage = () => {
 
       {/* Error Banner */}
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Failed to load team members: {error}. Make sure{" "}
-          <code>npm run server</code> is running.
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-red-700">
+          <span>
+            Failed to load team members: {error}. Make sure{" "}
+            <code>npm run server</code> is running.
+          </span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-red-300 bg-white text-xs font-medium text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 
       {/* Loading Skeleton or Team Cards */}
-      {loading ? (
+      {showInitialSkeleton ? (
         <TeamSkeleton />
       ) : sortedMembers.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
@@ -342,34 +388,14 @@ const TeamPage = () => {
             ))}
           </div>
 
-          {/* Pagination Bar (only shown when there is more than 1 page) */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-end gap-4 pt-2">
-              <button
-                type="button"
-                disabled={safePage === 1}
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Prev
-              </button>
-
-              <span className="text-xs font-medium text-[#0F1E33]/75">
-                {safePage} of {totalPages} pages
-              </span>
-
-              <button
-                type="button"
-                disabled={safePage === totalPages}
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                }
-                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                Next
-              </button>
-            </div>
-          )}
+          {/* Pagination Bar */}
+          <Pagination
+            safePage={safePage}
+            totalPages={totalPages}
+            totalItems={sortedMembers.length}
+            pageSize={ITEMS_PER_PAGE}
+            onPageChange={setCurrentPage}
+          />
         </>
       )}
 
