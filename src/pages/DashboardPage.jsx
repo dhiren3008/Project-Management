@@ -95,12 +95,14 @@ const DashboardPage = () => {
       value: projects.length,
       icon: Folder,
       subtext: `${activeProjectsCount} active`,
+      to: "/projects",
     },
     {
       label: "Team Members",
       value: members.length,
       icon: Users,
       subtext: `${activeMembersCount} active`,
+      to: "/team",
     },
     {
       label: "Today's Tasks",
@@ -112,12 +114,14 @@ const DashboardPage = () => {
           : todaysTasks.length === 1
             ? "1 due today"
             : `${todaysTasks.length} due today`,
+      to: overdueTasks.length > 0 ? "/tasks?overdue=true" : "/tasks",
     },
     {
       label: "Completed Tasks",
       value: completedTasksCount,
       icon: CheckCircle2,
       subtext: `${completionRate}% of total`,
+      to: "/tasks?status=Done",
     },
   ];
 
@@ -160,6 +164,7 @@ const DashboardPage = () => {
               value={stat.value}
               icon={stat.icon}
               subtext={stat.subtext}
+              to={stat.to}
             />
           ))}
         </div>
@@ -220,6 +225,7 @@ const DashboardPage = () => {
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {focusTasks.map((task) => {
                 const overdue = isTaskOverdue(task, today);
+                const isDueToday = !overdue && task.dueDate === today && task.status !== "Done";
                 const metaLabel = `${getProjectName(task.projectId)} \u2022 Assigned to ${getMemberName(task.assigneeId)}`;
 
                 const targetUrl = overdue
@@ -230,14 +236,20 @@ const DashboardPage = () => {
                   <Link
                     key={task.id}
                     to={targetUrl}
-                    className={`p-3 rounded-lg border bg-white/75 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-white hover:shadow-xs transition-all ${
+                    className={`p-3 rounded-lg border bg-white/75 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-white hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8945B] transition-all ${
                       overdue
                         ? "border-red-200 hover:border-red-300"
                         : "border-[#0F1E33]/10 hover:border-[#0F1E33]/25"
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <CheckSquare className="h-4 w-4 text-[#B8945B] mt-0.5 shrink-0" />
+                      {overdue ? (
+                        <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 shrink-0" />
+                      ) : task.status === "Done" ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+                      ) : (
+                        <CheckSquare className="h-4 w-4 text-[#B8945B] mt-0.5 shrink-0" />
+                      )}
                       <div className="min-w-0">
                         <p
                           title={task.title}
@@ -259,6 +271,11 @@ const DashboardPage = () => {
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700">
                           <AlertCircle className="h-3 w-3" />
                           Overdue ({task.dueDate})
+                        </span>
+                      )}
+                      {isDueToday && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F0E8] text-[#0F1E33]/80 border border-[#B8945B]/30">
+                          Due Today
                         </span>
                       )}
                       <span
@@ -283,7 +300,6 @@ const DashboardPage = () => {
       <ProjectHealthCard
         projects={projects}
         tasks={tasks}
-        membersCount={activeMembersCount}
         loading={isInitialLoading}
       />
     </div>

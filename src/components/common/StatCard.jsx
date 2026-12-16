@@ -1,9 +1,14 @@
+import { Link } from "react-router-dom";
+
 /**
  * Shared KPI metric tile and matching skeleton loader.
  */
-export const StatCard = ({ label, value, icon: Icon, subtext }) => {
-  return (
-    <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-sm transition-all">
+export const StatCard = ({ label, value, icon: Icon, subtext, to }) => {
+  const baseClassName =
+    "bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 shadow-[0_1px_2px_rgba(15,30,51,0.04)] transition-all";
+
+  const content = (
+    <>
       <div className="flex items-center justify-between gap-2 text-[#0F1E33]/65">
         <span className="text-xs font-medium">{label}</span>
         {Icon && (
@@ -20,6 +25,23 @@ export const StatCard = ({ label, value, icon: Icon, subtext }) => {
           </span>
         )}
       </div>
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className={`block ${baseClassName} hover:border-[#0F1E33]/25 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8945B]`}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div className={`${baseClassName} hover:border-[#0F1E33]/20 hover:shadow-sm`}>
+      {content}
     </div>
   );
 };

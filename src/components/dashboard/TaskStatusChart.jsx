@@ -47,7 +47,7 @@ const TaskStatusChart = ({ tasks, loading }) => {
   const nonZeroData = chartData.filter((d) => d.value > 0);
 
   return (
-    <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 flex flex-col justify-between space-y-4 min-w-0 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
+    <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 flex flex-col space-y-4 min-w-0 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
       <div>
         <h3 className="text-base font-semibold text-[#0F1E33]">
           Task Distribution
@@ -72,7 +72,8 @@ const TaskStatusChart = ({ tasks, loading }) => {
         </div>
       ) : (
         <>
-          <div className="relative h-52 w-full">
+          <div className="flex-1 flex items-center justify-center">
+            <div className="relative h-52 w-full">
             <ResponsiveContainer width="100%" height={208}>
               <PieChart>
                 <Pie
@@ -111,6 +112,7 @@ const TaskStatusChart = ({ tasks, loading }) => {
                 Total Tasks
               </span>
             </div>
+          </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
