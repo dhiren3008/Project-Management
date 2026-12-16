@@ -5,6 +5,7 @@ import {
   Mail,
   Pencil,
   Plus,
+  Search,
   Trash2,
   Users,
 } from "lucide-react";
@@ -40,6 +41,11 @@ const TeamPage = () => {
   const [deletingMember, setDeletingMember] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
 
+  // Search, filter, and sort state
+  const [searchTerm, setSearchTerm] = useState("");
+  const [roleFilter, setRoleFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("nameAsc");
+
   useEffect(() => {
     dispatch(fetchMembers());
   }, [dispatch]);
@@ -55,9 +61,51 @@ const TeamPage = () => {
     { label: "Unique Roles", value: uniqueRoles, icon: Briefcase },
   ];
 
-  // Get only the cards for the current page
+  // Build a unique list of roles for the dropdown
+  const roleOptions = [
+    ...new Set(members.map((member) => member.role?.trim()).filter(Boolean)),
+  ].sort((a, b) => a.localeCompare(b));
+
+  // Step 1: Filter members by search text (name or email) and role
+  const query = searchTerm.trim().toLowerCase();
+  const filteredMembers = members.filter((member) => {
+    const matchesSearch =
+      member.name.toLowerCase().includes(query) ||
+      member.email.toLowerCase().includes(query);
+    const matchesRole =
+      roleFilter === "All" ||
+      member.role?.trim().toLowerCase() === roleFilter.toLowerCase();
+
+    return matchesSearch && matchesRole;
+  });
+
+  // Step 2: Sort a copy of the filtered list so Redux state is never mutated
+  const sortedMembers = [...filteredMembers].sort((a, b) => {
+    if (sortBy === "nameAsc") {
+      return a.name.localeCompare(b.name);
+    }
+    if (sortBy === "nameDesc") {
+      return b.name.localeCompare(a.name);
+    }
+    if (sortBy === "roleAsc") {
+      return (a.role || "").localeCompare(b.role || "");
+    }
+    return 0;
+  });
+
+  const hasActiveFilters =
+    searchTerm !== "" || roleFilter !== "All" || sortBy !== "nameAsc";
+
+  const handleResetFilters = () => {
+    setSearchTerm("");
+    setRoleFilter("All");
+    setSortBy("nameAsc");
+    setCurrentPage(1);
+  };
+
+  // Step 3: Get only the cards for the current page
   const { paginatedItems, totalPages, safePage } = paginateItems(
-    members,
+    sortedMembers,
     currentPage,
     ITEMS_PER_PAGE
   );
@@ -132,12 +180,77 @@ const TeamPage = () => {
         })}
       </div>
 
+      {/* Search, Filter, and Sort Bar */}
+      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {/* Search by member name or email */}
+          <div className="relative">
+            <Search className="h-4 w-4 text-[#0F1E33]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search members..."
+              className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 pl-9 pr-3 py-2 text-xs text-[#0F1E33] placeholder:text-[#0F1E33]/45 focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            />
+          </div>
+
+          {/* Filter by role */}
+          <select
+            value={roleFilter}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Filter by role"
+            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+          >
+            <option value="All">All Roles</option>
+            {roleOptions.map((role) => (
+              <option key={role} value={role}>
+                {role}
+              </option>
+            ))}
+          </select>
+
+          {/* Sort members */}
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Sort members"
+            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+          >
+            <option value="nameAsc">Sort: Name (A-Z)</option>
+            <option value="nameDesc">Sort: Name (Z-A)</option>
+            <option value="roleAsc">Sort: Role (A-Z)</option>
+          </select>
+        </div>
+
+        {hasActiveFilters && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-medium text-[#0F1E33]/75 hover:text-[#0F1E33] underline cursor-pointer"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* Section Title */}
       <div>
         <h3 className="text-base font-semibold text-[#0F1E33]">All Members</h3>
         <p className="text-xs text-[#0F1E33]/60">
-          Showing {paginatedItems.length} of {members.length}{" "}
-          {members.length === 1 ? "member" : "members"}
+          Showing {paginatedItems.length} of {sortedMembers.length}{" "}
+          {sortedMembers.length === 1 ? "member" : "members"}
         </p>
       </div>
 
@@ -152,9 +265,11 @@ const TeamPage = () => {
       {/* Loading Skeleton or Team Cards */}
       {loading ? (
         <TeamSkeleton />
-      ) : members.length === 0 ? (
+      ) : sortedMembers.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
-          No team members yet. Click &quot;+ New Member&quot; to add one!
+          {members.length === 0
+            ? 'No team members yet. Click "+ New Member" to add one!'
+            : "No team members match your current search or filters."}
         </div>
       ) : (
         <>
@@ -210,32 +325,34 @@ const TeamPage = () => {
             ))}
           </div>
 
-          {/* Pagination Bar */}
-          <div className="flex items-center justify-end gap-4 pt-2">
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Prev
-            </button>
+          {/* Pagination Bar (only shown when there is more than 1 page) */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-end gap-4 pt-2">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Prev
+              </button>
 
-            <span className="text-xs font-medium text-[#0F1E33]/75">
-              {safePage} of {totalPages} pages
-            </span>
+              <span className="text-xs font-medium text-[#0F1E33]/75">
+                {safePage} of {totalPages} pages
+              </span>
 
-            <button
-              type="button"
-              disabled={safePage === totalPages}
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-              }
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Next
-            </button>
-          </div>
+              <button
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
 

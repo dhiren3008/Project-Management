@@ -38,8 +38,6 @@ const statusStyles = {
   },
 };
 
-const staticFilterPills = ["All Projects", "Active", "Planned", "Completed"];
-
 const ProjectPage = () => {
   const dispatch = useDispatch();
   const { items: projects, loading, error } = useSelector(
@@ -50,6 +48,9 @@ const ProjectPage = () => {
   const [editingProject, setEditingProject] = useState(null);
   const [deletingProject, setDeletingProject] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
     dispatch(fetchProjects());
@@ -68,9 +69,45 @@ const ProjectPage = () => {
     { label: "Planned", value: plannedCount, icon: Calendar },
   ];
 
-  // Get only the cards for the current page (4x4 = 16 max per page)
+  // Step 1: Filter projects by search text (name or description) and status
+  const query = searchTerm.trim().toLowerCase();
+  const filteredProjects = projects.filter((project) => {
+    const matchesSearch =
+      project.name.toLowerCase().includes(query) ||
+      project.description.toLowerCase().includes(query);
+    const matchesStatus =
+      statusFilter === "All" || project.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  // Step 2: Sort a copy of the filtered list so Redux state is never mutated
+  const sortedProjects = [...filteredProjects].sort((a, b) => {
+    if (sortBy === "newest") {
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    }
+    if (sortBy === "oldest") {
+      return (a.createdAt || "").localeCompare(b.createdAt || "");
+    }
+    if (sortBy === "nameAsc") {
+      return a.name.localeCompare(b.name);
+    }
+    return 0;
+  });
+
+  const hasActiveFilters =
+    searchTerm !== "" || statusFilter !== "All" || sortBy !== "newest";
+
+  const handleResetFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("All");
+    setSortBy("newest");
+    setCurrentPage(1);
+  };
+
+  // Step 3: Get only the cards for the current page (12 max per page)
   const { paginatedItems, totalPages, safePage } = paginateItems(
-    projects,
+    sortedProjects,
     currentPage,
     ITEMS_PER_PAGE
   );
@@ -126,60 +163,111 @@ const ProjectPage = () => {
         </button>
       </div>
 
-      {/* 4 Stats Cards in One Horizontal Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
-          return (
+      {/* 4 Stats Cards in One Horizontal Row (Skeleton while loading) */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
-              key={stat.label}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
+              key={index}
+              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
             >
-              <div className="flex items-center justify-between text-[#0F1E33]/65">
-                <span className="text-xs font-medium">{stat.label}</span>
-                <Icon className="h-4 w-4 text-[#B8945B]" />
+              <div className="flex items-center justify-between">
+                <div className="h-3.5 w-24 bg-slate-200 rounded" />
+                <div className="h-4 w-4 bg-slate-200 rounded" />
               </div>
-              <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
+              <div className="h-7 w-12 bg-slate-200 rounded" />
             </div>
-          );
-        })}
-      </div>
-
-      {/* Compact Static Search Bar and Filter Pills */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="h-4 w-4 text-[#0F1E33]/45 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            readOnly
-            placeholder="Search projects..."
-            className="w-full bg-[#FCFBF7] rounded-lg border border-[#0F1E33]/15 pl-9 pr-3 py-2 text-sm text-[#0F1E33] placeholder:text-[#0F1E33]/45 focus:outline-none"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {staticFilterPills.map((pill, index) => (
-            <button
-              key={pill}
-              type="button"
-              className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                index === 0
-                  ? "bg-[#0F1E33] text-[#F4F0E8] border-[#0F1E33]"
-                  : "bg-[#FCFBF7] text-[#0F1E33]/75 border-[#0F1E33]/15"
-              }`}
-            >
-              {pill}
-            </button>
           ))}
         </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {statCards.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.label}
+                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-[#0F1E33]/65">
+                  <span className="text-xs font-medium">{stat.label}</span>
+                  <Icon className="h-4 w-4 text-[#B8945B]" />
+                </div>
+                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Search, Filter, and Sort Bar */}
+      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {/* Search by project name or description */}
+          <div className="relative">
+            <Search className="h-4 w-4 text-[#0F1E33]/45 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search projects..."
+              className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 pl-9 pr-3 py-2 text-xs text-[#0F1E33] placeholder:text-[#0F1E33]/45 focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            />
+          </div>
+
+          {/* Filter by status */}
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Filter by status"
+            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+          >
+            <option value="All">All Statuses</option>
+            <option value="Planned">Planned</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+          </select>
+
+          {/* Sort projects */}
+          <select
+            value={sortBy}
+            onChange={(e) => {
+              setSortBy(e.target.value);
+              setCurrentPage(1);
+            }}
+            aria-label="Sort projects"
+            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+          >
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="nameAsc">Sort: Name (A-Z)</option>
+          </select>
+        </div>
+
+        {hasActiveFilters && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-medium text-[#0F1E33]/75 hover:text-[#0F1E33] underline cursor-pointer"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Section Title */}
       <div>
         <h3 className="text-base font-semibold text-[#0F1E33]">All Projects</h3>
         <p className="text-xs text-[#0F1E33]/60">
-          Showing {paginatedItems.length} of {projects.length}{" "}
-          {projects.length === 1 ? "project" : "projects"}
+          Showing {paginatedItems.length} of {sortedProjects.length}{" "}
+          {sortedProjects.length === 1 ? "project" : "projects"}
         </p>
       </div>
 
@@ -191,12 +279,14 @@ const ProjectPage = () => {
         </div>
       )}
 
-      {/* Loading Skeleton or 4x4 Compact Project Cards */}
+      {/* Loading Skeleton or Compact Project Cards */}
       {loading ? (
         <ProjectSkeleton />
-      ) : projects.length === 0 ? (
+      ) : sortedProjects.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
-          No projects yet. Click &quot;+ New Project&quot; to add one!
+          {projects.length === 0
+            ? 'No projects yet. Click "+ New Project" to add one!'
+            : "No projects match your current search or filters."}
         </div>
       ) : (
         <>
@@ -266,32 +356,34 @@ const ProjectPage = () => {
             })}
           </div>
 
-          {/* Pagination Bar */}
-          <div className="flex items-center justify-end gap-4 pt-2">
-            <button
-              type="button"
-              disabled={safePage === 1}
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Prev
-            </button>
+          {/* Pagination Bar (only shown when there is more than 1 page) */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-end gap-4 pt-2">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Prev
+              </button>
 
-            <span className="text-xs font-medium text-[#0F1E33]/75">
-              {safePage} of {totalPages} pages
-            </span>
+              <span className="text-xs font-medium text-[#0F1E33]/75">
+                {safePage} of {totalPages} pages
+              </span>
 
-            <button
-              type="button"
-              disabled={safePage === totalPages}
-              onClick={() =>
-                setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-              }
-              className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              Next
-            </button>
-          </div>
+              <button
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                className="px-3 py-1.5 rounded-lg border border-[#0F1E33]/15 bg-[#FCFBF7] text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
 

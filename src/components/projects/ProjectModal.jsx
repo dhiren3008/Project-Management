@@ -28,7 +28,11 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
       return;
     }
 
-    onSave(formData);
+    onSave({
+      ...formData,
+      name: formData.name.trim(),
+      description: formData.description.trim(),
+    });
     onClose();
   };
 
