@@ -1,4 +1,5 @@
 import axiosClient from "../../api/axiosClient";
+import { wait } from "../../utils/delay";
 import {
   PROJECTS_REQUEST,
   PROJECTS_SUCCESS,
@@ -14,10 +15,14 @@ const getErrorMessage = (error) => {
 };
 
 // 1. Fetch all projects from db.json
-export const fetchProjects = () => async (dispatch) => {
+export const fetchProjects = () => async (dispatch, getState) => {
   dispatch({ type: PROJECTS_REQUEST });
   try {
+    const isInitialLoad = getState().projects.items.length === 0;
     const response = await axiosClient.get("/projects");
+    if (isInitialLoad) {
+      await wait();
+    }
     dispatch({ type: PROJECTS_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: PROJECTS_FAILURE, payload: getErrorMessage(error) });

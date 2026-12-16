@@ -1,4 +1,5 @@
 import axiosClient from "../../api/axiosClient";
+import { wait } from "../../utils/delay";
 import {
   TEAM_REQUEST,
   TEAM_SUCCESS,
@@ -14,10 +15,14 @@ const getErrorMessage = (error) => {
 };
 
 // 1. Fetch all team members from db.json
-export const fetchMembers = () => async (dispatch) => {
+export const fetchMembers = () => async (dispatch, getState) => {
   dispatch({ type: TEAM_REQUEST });
   try {
+    const isInitialLoad = getState().team.items.length === 0;
     const response = await axiosClient.get("/members");
+    if (isInitialLoad) {
+      await wait();
+    }
     dispatch({ type: TEAM_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: TEAM_FAILURE, payload: getErrorMessage(error) });

@@ -1,4 +1,5 @@
 import axiosClient from "../../api/axiosClient";
+import { wait } from "../../utils/delay";
 import {
   TASKS_REQUEST,
   TASKS_SUCCESS,
@@ -14,10 +15,14 @@ const getErrorMessage = (error) => {
 };
 
 // 1. Fetch all tasks from db.json
-export const fetchTasks = () => async (dispatch) => {
+export const fetchTasks = () => async (dispatch, getState) => {
   dispatch({ type: TASKS_REQUEST });
   try {
+    const isInitialLoad = getState().tasks.items.length === 0;
     const response = await axiosClient.get("/tasks");
+    if (isInitialLoad) {
+      await wait();
+    }
     dispatch({ type: TASKS_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: TASKS_FAILURE, payload: getErrorMessage(error) });
