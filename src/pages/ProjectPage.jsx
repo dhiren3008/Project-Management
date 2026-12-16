@@ -7,7 +7,6 @@ import {
   Folder,
   Pencil,
   Plus,
-  Search,
   Trash2,
 } from "lucide-react";
 import {
@@ -19,6 +18,7 @@ import {
 import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
+import { SearchInput, SelectField } from "../components/common/FilterControls";
 import ProjectSkeleton from "../components/projects/ProjectSkeleton";
 import ProjectModal from "../components/projects/ProjectModal";
 import DeleteProjectModal from "../components/projects/DeleteProjectModal";
@@ -201,50 +201,47 @@ const ProjectPage = () => {
       <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {/* Search by project name or description */}
-          <div className="relative">
-            <Search className="h-4 w-4 text-[#0F1E33]/45 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search projects..."
-              className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 pl-9 pr-3 py-2 text-xs text-[#0F1E33] placeholder:text-[#0F1E33]/45 focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
-            />
-          </div>
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+            onClear={() => {
+              setSearchTerm("");
+              setCurrentPage(1);
+            }}
+            placeholder="Search projects..."
+          />
 
           {/* Filter by status */}
-          <select
+          <SelectField
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Filter by status"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Filter by status"
           >
             <option value="All">All Statuses</option>
             <option value="Planned">Planned</option>
             <option value="Active">Active</option>
             <option value="Completed">Completed</option>
-          </select>
+          </SelectField>
 
           {/* Sort projects */}
-          <select
+          <SelectField
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Sort projects"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Sort projects"
           >
             <option value="newest">Sort: Newest First</option>
             <option value="oldest">Sort: Oldest First</option>
             <option value="nameAsc">Sort: Name (A-Z)</option>
-          </select>
+          </SelectField>
         </div>
 
         {hasActiveFilters && (

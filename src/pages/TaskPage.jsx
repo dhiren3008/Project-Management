@@ -9,7 +9,6 @@ import {
   ListTodo,
   Pencil,
   Plus,
-  Search,
   Trash2,
   User,
 } from "lucide-react";
@@ -24,6 +23,7 @@ import { fetchMembers } from "../redux/actions/teamActions";
 import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
+import { SearchInput, SelectField } from "../components/common/FilterControls";
 import TaskSkeleton from "../components/tasks/TaskSkeleton";
 import TaskModal from "../components/tasks/TaskModal";
 import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
@@ -242,47 +242,45 @@ const TaskPage = () => {
 
       {/* Search, Filter, and Sort Bar */}
       <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
           {/* Search by task title */}
-          <div className="relative">
-            <Search className="h-4 w-4 text-[#0F1E33]/45 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search tasks..."
-              className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 pl-9 pr-3 py-2 text-xs text-[#0F1E33] placeholder:text-[#0F1E33]/45 focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
-            />
-          </div>
+          <SearchInput
+            className="sm:col-span-2 lg:col-span-4 xl:col-span-2"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+            onClear={() => {
+              setSearchTerm("");
+              setCurrentPage(1);
+            }}
+            placeholder="Search tasks..."
+          />
 
           {/* Filter by status */}
-          <select
+          <SelectField
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Filter by status"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Filter by status"
           >
             <option value="All">All Statuses</option>
             <option value="Todo">Todo</option>
             <option value="In Progress">In Progress</option>
             <option value="Done">Done</option>
-          </select>
+          </SelectField>
 
           {/* Filter by project */}
-          <select
+          <SelectField
             value={projectFilter}
             onChange={(e) => {
               setProjectFilter(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Filter by project"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Filter by project"
           >
             <option value="All">All Projects</option>
             {projects.map((project) => (
@@ -290,17 +288,16 @@ const TaskPage = () => {
                 {project.name}
               </option>
             ))}
-          </select>
+          </SelectField>
 
           {/* Filter by team member */}
-          <select
+          <SelectField
             value={assigneeFilter}
             onChange={(e) => {
               setAssigneeFilter(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Filter by team member"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Filter by team member"
           >
             <option value="All">All Members</option>
             {members.map((member) => (
@@ -308,22 +305,21 @@ const TaskPage = () => {
                 {member.name}
               </option>
             ))}
-          </select>
+          </SelectField>
 
           {/* Sort tasks */}
-          <select
+          <SelectField
             value={sortBy}
             onChange={(e) => {
               setSortBy(e.target.value);
               setCurrentPage(1);
             }}
-            aria-label="Sort tasks"
-            className="w-full bg-white/80 rounded-lg border border-[#0F1E33]/15 px-3 py-2 text-xs text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            ariaLabel="Sort tasks"
           >
             <option value="dueDateAsc">Sort: Due Date (Soonest)</option>
             <option value="dueDateDesc">Sort: Due Date (Latest)</option>
             <option value="titleAsc">Sort: Title (A-Z)</option>
-          </select>
+          </SelectField>
         </div>
 
         {hasActiveFilters && (
