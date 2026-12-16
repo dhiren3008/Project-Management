@@ -4,7 +4,7 @@ const TaskSkeleton = ({ count = 4 }) => {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-2.5 animate-pulse"
+          className="bg-white rounded-xl border border-[#0F1E33]/10 p-4 space-y-2.5 animate-pulse"
         >
           {/* Icon and status badge placeholders */}
           <div className="flex items-center justify-between">

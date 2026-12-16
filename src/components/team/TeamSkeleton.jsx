@@ -4,7 +4,7 @@ const TeamSkeleton = ({ count = 4 }) => {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3 animate-pulse"
+          className="bg-white rounded-xl border border-[#0F1E33]/10 p-4 space-y-3 animate-pulse"
         >
           {/* Avatar circle, name, and role badge placeholders */}
           <div className="flex items-center gap-3">

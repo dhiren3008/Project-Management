@@ -2,7 +2,12 @@ import { useState } from "react";
 import { validateProject } from "../../utils/validators";
 import Modal from "../common/Modal";
 
-const ProjectModal = ({ onClose, onSave, editingProject }) => {
+const ProjectModal = ({
+  onClose,
+  onSave,
+  editingProject,
+  isViewOnly = false,
+}) => {
   const [formData, setFormData] = useState({
     name: editingProject?.name || "",
     description: editingProject?.description || "",
@@ -21,6 +26,7 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isViewOnly) return;
 
     const validationErrors = validateProject(formData);
     if (Object.keys(validationErrors).length > 0) {
@@ -36,11 +42,21 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
     onClose();
   };
 
+  const fieldStyle = isViewOnly
+    ? "bg-[#F4F0E8]/60 text-[#0F1E33] cursor-default opacity-100"
+    : "bg-white/80 text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]";
+
+  const modalTitle = isViewOnly
+    ? "Project Details"
+    : editingProject
+      ? "Edit Project"
+      : "New Project";
+
   return (
     <Modal
       isOpen={true}
       onClose={onClose}
-      title={editingProject ? "Edit Project" : "New Project"}
+      title={modalTitle}
       titleId="project-modal-title"
     >
       {/* Project Form */}
@@ -54,15 +70,16 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
           </label>
           <input
             id="project-name"
-            data-autofocus
+            data-autofocus={!isViewOnly ? true : undefined}
             type="text"
             name="name"
             value={formData.name}
             onChange={handleChange}
+            disabled={isViewOnly}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "project-name-error" : undefined}
             placeholder="e.g. Website Redesign"
-            className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
           />
           {errors.name && (
             <p id="project-name-error" className="mt-1 text-xs text-red-600">
@@ -83,9 +100,10 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
             name="status"
             value={formData.status}
             onChange={handleChange}
+            disabled={isViewOnly}
             aria-invalid={Boolean(errors.status)}
             aria-describedby={errors.status ? "project-status-error" : undefined}
-            className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
           >
             <option value="Planned">Planned</option>
             <option value="Active">Active</option>
@@ -108,15 +126,16 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
           <textarea
             id="project-description"
             name="description"
-            rows={3}
+            rows={isViewOnly ? 4 : 3}
             value={formData.description}
             onChange={handleChange}
+            disabled={isViewOnly}
             aria-invalid={Boolean(errors.description)}
             aria-describedby={
               errors.description ? "project-description-error" : undefined
             }
             placeholder="Describe the project goals..."
-            className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
           />
           {errors.description && (
             <p
@@ -130,19 +149,32 @@ const ProjectModal = ({ onClose, onSave, editingProject }) => {
 
         {/* Modal Buttons */}
         <div className="pt-2 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
-          >
-            {editingProject ? "Update Project" : "Create Project"}
-          </button>
+          {isViewOnly ? (
+            <button
+              type="button"
+              data-autofocus
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
+            >
+              Close
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
+              >
+                {editingProject ? "Update Project" : "Create Project"}
+              </button>
+            </>
+          )}
         </div>
       </form>
     </Modal>

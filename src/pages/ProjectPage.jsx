@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Activity,
   Calendar,
   CheckCircle2,
   ChevronDown,
+  Eye,
   Folder,
+  LayoutGrid,
   Pencil,
   Plus,
+  Table2,
   Trash2,
 } from "lucide-react";
 import {
@@ -17,17 +20,25 @@ import {
   updateProject,
   deleteProject,
 } from "../redux/actions/projectActions";
+import { fetchTasks } from "../redux/actions/taskActions";
 import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
 import { SearchInput, SelectField } from "../components/common/FilterControls";
 import EmptyState from "../components/common/EmptyState";
+import ViewToggle from "../components/common/ViewToggle";
 import { useToast } from "../utils/useToast";
 import ProjectSkeleton from "../components/projects/ProjectSkeleton";
 import ProjectModal from "../components/projects/ProjectModal";
 import DeleteProjectModal from "../components/projects/DeleteProjectModal";
+import ProjectTable from "../components/projects/ProjectTable";
 
-const ITEMS_PER_PAGE = 12; 
+const ITEMS_PER_PAGE = 12;
+
+const PROJECT_VIEW_OPTIONS = [
+  { id: "grid", label: "Grid", icon: LayoutGrid },
+  { id: "table", label: "Table", icon: Table2 },
+];
 
 const statusStyles = {
   Active: {
@@ -50,15 +61,35 @@ const ProjectPage = () => {
   const { items: projects, loading, error } = useSelector(
     (state) => state.projects
   );
+  const { items: tasks } = useSelector((state) => state.tasks);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [isViewOnly, setIsViewOnly] = useState(false);
   const [deletingProject, setDeletingProject] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [isInitialFetch, setIsInitialFetch] = useState(() => projects.length === 0);
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem("projectViewMode") === "table"
+        ? "table"
+        : "grid";
+    } catch {
+      return "grid";
+    }
+  });
+
+  const handleViewChange = (nextView) => {
+    setViewMode(nextView);
+    try {
+      localStorage.setItem("projectViewMode", nextView);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  };
 
   // Read status filter from URL so sidebar quick filters work directly
   const statusFilter = searchParams.get("status") || "All";
@@ -79,10 +110,28 @@ const ProjectPage = () => {
     Promise.resolve(dispatch(fetchProjects())).finally(() => {
       if (active) setIsInitialFetch(false);
     });
+    dispatch(fetchTasks());
     return () => {
       active = false;
     };
   }, [dispatch]);
+
+  const getProjectProgress = (project) => {
+    const projectTasks = tasks.filter((t) => t.projectId === project.id);
+    const doneTasks = projectTasks.filter((t) => t.status === "Done").length;
+    const percent =
+      projectTasks.length > 0
+        ? Math.round((doneTasks / projectTasks.length) * 100)
+        : project.status === "Completed"
+          ? 100
+          : 0;
+
+    return {
+      totalTasks: projectTasks.length,
+      doneTasks,
+      percent,
+    };
+  };
 
   const showInitialSkeleton =
     isInitialFetch && loading && projects.length === 0;
@@ -147,11 +196,19 @@ const ProjectPage = () => {
 
   const handleOpenAdd = () => {
     setEditingProject(null);
+    setIsViewOnly(false);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenView = (project) => {
+    setEditingProject(project);
+    setIsViewOnly(true);
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (project) => {
     setEditingProject(project);
+    setIsViewOnly(false);
     setIsModalOpen(true);
   };
 
@@ -288,13 +345,20 @@ const ProjectPage = () => {
         )}
       </div>
 
-      {/* Section Title */}
-      <div>
-        <h3 className="text-base font-semibold text-[#0F1E33]">All Projects</h3>
-        <p className="text-xs text-[#0F1E33]/60">
-          Showing {paginatedItems.length} of {sortedProjects.length}{" "}
-          {sortedProjects.length === 1 ? "project" : "projects"}
-        </p>
+      {/* Section Header */}
+      <div className="pb-3 border-b border-[#0F1E33]/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-base font-semibold text-[#0F1E33]">All Projects</h3>
+          <span className="px-2 py-0.5 rounded-full bg-white border border-[#0F1E33]/10 text-[11px] font-medium text-[#0F1E33]/75 tabular-nums">
+            {paginatedItems.length} of {sortedProjects.length}
+          </span>
+        </div>
+
+        <ViewToggle
+          options={PROJECT_VIEW_OPTIONS}
+          value={viewMode}
+          onChange={handleViewChange}
+        />
       </div>
 
       {/* Error Banner */}
@@ -335,87 +399,130 @@ const ProjectPage = () => {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {paginatedItems.map((project) => {
-              const badge =
-                statusStyles[project.status] || statusStyles.Planned;
+          {viewMode === "table" ? (
+            <ProjectTable
+              projects={paginatedItems}
+              getProjectProgress={getProjectProgress}
+              onStatusChange={handleStatusChange}
+              onView={handleOpenView}
+              onEdit={handleOpenEdit}
+              onDelete={setDeletingProject}
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {paginatedItems.map((project) => {
+                const badge =
+                  statusStyles[project.status] || statusStyles.Planned;
+                const progress = getProjectProgress(project);
 
-              return (
-                <div
-                  key={project.id}
-                  className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-md transition-all"
-                >
-                  {/* Top Icon & Status Badge */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <Folder className="h-4 w-4 text-[#B8945B]" />
-                      <div className="relative inline-flex items-center">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
-                        />
-                        <select
-                          value={project.status}
-                          onChange={(e) =>
-                            handleStatusChange(project, e.target.value)
-                          }
-                          aria-label={`Change status for ${project.name}`}
-                          className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
+                return (
+                  <div
+                    key={project.id}
+                    className="bg-white rounded-xl border border-[#0F1E33]/10 p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-md transition-all"
+                  >
+                    {/* Top Icon & Status Badge */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Folder className="h-4 w-4 text-[#B8945B]" />
+                        <div className="relative inline-flex items-center">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
+                          />
+                          <select
+                            value={project.status}
+                            onChange={(e) =>
+                              handleStatusChange(project, e.target.value)
+                            }
+                            aria-label={`Change status for ${project.name}`}
+                            className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
+                          >
+                            <option value="Planned">Planned</option>
+                            <option value="Active">Active</option>
+                            <option value="Completed">Completed</option>
+                          </select>
+                          <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                        </div>
+                      </div>
+
+                      {/* Compact Title & Description */}
+                      <div className="space-y-1">
+                        <h4
+                          title={project.name}
+                          className="text-sm font-semibold text-[#0F1E33] truncate"
                         >
-                          <option value="Planned">Planned</option>
-                          <option value="Active">Active</option>
-                          <option value="Completed">Completed</option>
-                        </select>
-                        <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                          {project.name}
+                        </h4>
+                        <p
+                          title={project.description}
+                          className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
+                        >
+                          {project.description}
+                        </p>
+                      </div>
+
+                      {/* Task Completion Micro-Progress Bar */}
+                      <div className="space-y-1 pt-1">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <Link
+                            to={`/tasks?project=${project.id}`}
+                            className="font-medium text-[#0F1E33]/75 hover:text-[#0F1E33] hover:underline"
+                          >
+                            {progress.totalTasks > 0
+                              ? `${progress.doneTasks}/${progress.totalTasks} tasks done`
+                              : "No tasks yet"}
+                          </Link>
+                          <span className="text-[#0F1E33]/55 tabular-nums">
+                            {progress.percent}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-[#0F1E33]/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#B8945B] transition-all"
+                            style={{ width: `${progress.percent}%` }}
+                          />
+                        </div>
                       </div>
                     </div>
 
-                    {/* Compact Title & Description */}
-                    <div className="space-y-1">
-                      <h4
-                        title={project.name}
-                        className="text-sm font-semibold text-[#0F1E33] truncate"
-                      >
-                        {project.name}
-                      </h4>
-                      <p
-                        title={project.description}
-                        className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
-                      >
-                        {project.description}
-                      </p>
+                    {/* Bottom Row: Created Date on Left, View, Edit & Delete on Bottom Right */}
+                    <div className="pt-2 border-t border-[#0F1E33]/10 flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1 text-[11px] text-[#0F1E33]/55">
+                        <Calendar className="h-3 w-3" />
+                        <span>{project.createdAt || "N/A"}</span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenView(project)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
+                        >
+                          <Eye className="h-3 w-3" />
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(project)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingProject(project)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-200 text-[11px] font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
-
-                  {/* Bottom Row: Created Date on Left, Edit & Delete on Bottom Right */}
-                  <div className="pt-2 border-t border-[#0F1E33]/10 flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 text-[11px] text-[#0F1E33]/55">
-                      <Calendar className="h-3 w-3" />
-                      <span>{project.createdAt || "N/A"}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(project)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
-                      >
-                        <Pencil className="h-3 w-3" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingProject(project)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-200 text-[11px] font-medium text-red-600 hover:bg-red-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Pagination Bar */}
           <Pagination
@@ -428,13 +535,14 @@ const ProjectPage = () => {
         </>
       )}
 
-      {/* Add / Edit Modal (with blurred backdrop) */}
+      {/* Add / Edit / View Modal (with blurred backdrop) */}
       {isModalOpen && (
         <ProjectModal
           key={editingProject ? editingProject.id : "new"}
           onClose={() => setIsModalOpen(false)}
           onSave={handleSaveProject}
           editingProject={editingProject}
+          isViewOnly={isViewOnly}
         />
       )}
 

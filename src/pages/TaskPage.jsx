@@ -8,10 +8,13 @@ import {
   CheckSquare,
   ChevronDown,
   Clock,
+  Eye,
   Folder,
+  LayoutGrid,
   ListTodo,
   Pencil,
   Plus,
+  Table2,
   Trash2,
   User,
 } from "lucide-react";
@@ -28,13 +31,20 @@ import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
 import { SearchInput, SelectField } from "../components/common/FilterControls";
 import EmptyState from "../components/common/EmptyState";
+import ViewToggle from "../components/common/ViewToggle";
 import { getTodayDate, isTaskOverdue } from "../utils/date";
 import { useToast } from "../utils/useToast";
 import TaskSkeleton from "../components/tasks/TaskSkeleton";
 import TaskModal from "../components/tasks/TaskModal";
 import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
+import TaskTable from "../components/tasks/TaskTable";
 
 const ITEMS_PER_PAGE = 12;
+
+const TASK_VIEW_OPTIONS = [
+  { id: "grid", label: "Grid", icon: LayoutGrid },
+  { id: "table", label: "Table", icon: Table2 },
+];
 
 const statusStyles = {
   Todo: {
@@ -69,8 +79,27 @@ const TaskPage = () => {
   // Modal & pagination state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [isViewOnly, setIsViewOnly] = useState(false);
   const [deletingTask, setDeletingTask] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return localStorage.getItem("taskViewMode") === "table"
+        ? "table"
+        : "grid";
+    } catch {
+      return "grid";
+    }
+  });
+
+  const handleViewChange = (nextView) => {
+    setViewMode(nextView);
+    try {
+      localStorage.setItem("taskViewMode", nextView);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  };
 
   // Search, filter, and sort state (filters stay synced with URL query params)
   const [searchParams, setSearchParams] = useSearchParams();
@@ -199,11 +228,19 @@ const TaskPage = () => {
 
   const handleOpenAdd = () => {
     setEditingTask(null);
+    setIsViewOnly(false);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenView = (task) => {
+    setEditingTask(task);
+    setIsViewOnly(true);
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (task) => {
     setEditingTask(task);
+    setIsViewOnly(false);
     setIsModalOpen(true);
   };
 
@@ -381,13 +418,20 @@ const TaskPage = () => {
         )}
       </div>
 
-      {/* Section Title */}
-      <div>
-        <h3 className="text-base font-semibold text-[#0F1E33]">All Tasks</h3>
-        <p className="text-xs text-[#0F1E33]/60">
-          Showing {paginatedItems.length} of {sortedTasks.length}{" "}
-          {sortedTasks.length === 1 ? "task" : "tasks"}
-        </p>
+      {/* Section Header */}
+      <div className="pb-3 border-b border-[#0F1E33]/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-base font-semibold text-[#0F1E33]">All Tasks</h3>
+          <span className="px-2 py-0.5 rounded-full bg-white border border-[#0F1E33]/10 text-[11px] font-medium text-[#0F1E33]/75 tabular-nums">
+            {paginatedItems.length} of {sortedTasks.length}
+          </span>
+        </div>
+
+        <ViewToggle
+          options={TASK_VIEW_OPTIONS}
+          value={viewMode}
+          onChange={handleViewChange}
+        />
       </div>
 
       {/* Error Banner */}
@@ -424,123 +468,144 @@ const TaskPage = () => {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {paginatedItems.map((task) => {
-              const badge = statusStyles[task.status] || statusStyles.Todo;
-              const overdue = isTaskOverdue(task, today);
-              const projectName = getProjectName(task.projectId);
-              const memberName = getMemberName(task.assigneeId);
+          {viewMode === "table" ? (
+            <TaskTable
+              tasks={paginatedItems}
+              today={today}
+              getProjectName={getProjectName}
+              getMemberName={getMemberName}
+              onStatusChange={handleStatusChange}
+              onView={handleOpenView}
+              onEdit={handleOpenEdit}
+              onDelete={setDeletingTask}
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {paginatedItems.map((task) => {
+                const badge = statusStyles[task.status] || statusStyles.Todo;
+                const overdue = isTaskOverdue(task, today);
+                const projectName = getProjectName(task.projectId);
+                const memberName = getMemberName(task.assigneeId);
 
-              return (
-                <div
-                  key={task.id}
-                  className={`bg-[#FCFBF7] rounded-xl border p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:shadow-md transition-all ${
-                    overdue
-                      ? "border-red-200 hover:border-red-300"
-                      : "border-[#0F1E33]/10 hover:border-[#0F1E33]/20"
-                  }`}
-                >
-                  <div className="space-y-2">
-                    {/* Top Icon & Status Pill */}
-                    <div className="flex items-center justify-between gap-2">
-                      <CheckSquare className="h-4 w-4 text-[#B8945B]" />
-                      <div className="flex items-center gap-1.5">
-                        {overdue && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700">
-                            <AlertCircle className="h-3 w-3" />
-                            Overdue
+                return (
+                  <div
+                    key={task.id}
+                    className={`bg-white rounded-xl border p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:shadow-md transition-all ${
+                      overdue
+                        ? "border-red-200 hover:border-red-300"
+                        : "border-[#0F1E33]/10 hover:border-[#0F1E33]/20"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      {/* Top Icon & Status Pill */}
+                      <div className="flex items-center justify-between gap-2">
+                        <CheckSquare className="h-4 w-4 text-[#B8945B]" />
+                        <div className="flex items-center gap-1.5">
+                          {overdue && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700">
+                              <AlertCircle className="h-3 w-3" />
+                              Overdue
+                            </span>
+                          )}
+                          <div className="relative inline-flex items-center">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
+                            />
+                            <select
+                              value={task.status}
+                              onChange={(e) =>
+                                handleStatusChange(task, e.target.value)
+                              }
+                              aria-label={`Change status for ${task.title}`}
+                              className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
+                            >
+                              <option value="Todo">Todo</option>
+                              <option value="In Progress">In Progress</option>
+                              <option value="Done">Done</option>
+                            </select>
+                            <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Title & Description */}
+                      <div className="space-y-1">
+                        <h4
+                          title={task.title}
+                          className="text-sm font-semibold text-[#0F1E33] truncate"
+                        >
+                          {task.title}
+                        </h4>
+                        <p
+                          title={task.description}
+                          className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
+                        >
+                          {task.description}
+                        </p>
+                      </div>
+
+                      {/* Project & Assigned Member */}
+                      <div className="space-y-1 pt-1 text-[11px] text-[#0F1E33]/75">
+                        <div className="flex items-center gap-1.5">
+                          <Folder className="h-3 w-3 text-[#B8945B] shrink-0" />
+                          <span title={projectName} className="truncate">
+                            {projectName}
                           </span>
-                        )}
-                        <div className="relative inline-flex items-center">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
-                          />
-                          <select
-                            value={task.status}
-                            onChange={(e) =>
-                              handleStatusChange(task, e.target.value)
-                            }
-                            aria-label={`Change status for ${task.title}`}
-                            className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
-                          >
-                            <option value="Todo">Todo</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Done">Done</option>
-                          </select>
-                          <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <User className="h-3 w-3 text-[#B8945B] shrink-0" />
+                          <span title={memberName} className="truncate">
+                            {memberName}
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    {/* Title & Description */}
-                    <div className="space-y-1">
-                      <h4
-                        title={task.title}
-                        className="text-sm font-semibold text-[#0F1E33] truncate"
+                    {/* Bottom Row: Due Date on Left, View, Edit & Delete on Bottom Right */}
+                    <div className="pt-2 border-t border-[#0F1E33]/10 flex flex-wrap items-center justify-between gap-2">
+                      <div
+                        className={`inline-flex items-center gap-1 text-[11px] ${
+                          overdue
+                            ? "text-red-600 font-medium"
+                            : "text-[#0F1E33]/55"
+                        }`}
                       >
-                        {task.title}
-                      </h4>
-                      <p
-                        title={task.description}
-                        className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
-                      >
-                        {task.description}
-                      </p>
-                    </div>
-
-                    {/* Project & Assigned Member */}
-                    <div className="space-y-1 pt-1 text-[11px] text-[#0F1E33]/75">
-                      <div className="flex items-center gap-1.5">
-                        <Folder className="h-3 w-3 text-[#B8945B] shrink-0" />
-                        <span title={projectName} className="truncate">
-                          {projectName}
-                        </span>
+                        <Calendar className="h-3 w-3 shrink-0" />
+                        <span>{task.dueDate || "No date"}</span>
                       </div>
+
                       <div className="flex items-center gap-1.5">
-                        <User className="h-3 w-3 text-[#B8945B] shrink-0" />
-                        <span title={memberName} className="truncate">
-                          {memberName}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenView(task)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
+                        >
+                          <Eye className="h-3 w-3" />
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEdit(task)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingTask(task)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-200 text-[11px] font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          <span>Delete</span>
+                        </button>
                       </div>
                     </div>
                   </div>
-
-                  {/* Bottom Row: Due Date on Left, Edit & Delete on Bottom Right */}
-                  <div className="pt-2 border-t border-[#0F1E33]/10 flex items-center justify-between gap-2">
-                    <div
-                      className={`inline-flex items-center gap-1 text-[11px] ${
-                        overdue
-                          ? "text-red-600 font-medium"
-                          : "text-[#0F1E33]/55"
-                      }`}
-                    >
-                      <Calendar className="h-3 w-3 shrink-0" />
-                      <span>{task.dueDate || "No date"}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(task)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#0F1E33]/15 text-[11px] font-medium text-[#0F1E33] hover:bg-[#F4F0E8] cursor-pointer"
-                      >
-                        <Pencil className="h-3 w-3" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingTask(task)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-200 text-[11px] font-medium text-red-600 hover:bg-red-50 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Pagination Bar */}
           <Pagination
@@ -553,7 +618,7 @@ const TaskPage = () => {
         </>
       )}
 
-      {/* Add / Edit Modal (with blurred backdrop) */}
+      {/* Add / Edit / View Modal (with blurred backdrop) */}
       {isModalOpen && (
         <TaskModal
           key={editingTask ? editingTask.id : "new"}
@@ -562,6 +627,7 @@ const TaskPage = () => {
           editingTask={editingTask}
           projects={projects}
           members={members}
+          isViewOnly={isViewOnly}
         />
       )}
 

@@ -62,30 +62,39 @@ const ProjectHealthCard = ({ projects, tasks, membersCount, loading }) => {
         <div className="space-y-4">
           {/* Compact 3-column Status Breakdown */}
           <div className="grid grid-cols-3 gap-2">
-            <div className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center">
+            <Link
+              to="/projects?status=Active"
+              className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center hover:border-[#0F1E33]/25 hover:bg-white transition-colors"
+            >
               <p className="text-[11px] font-medium text-[#0F1E33]/70">
                 Active
               </p>
               <p className="text-base font-bold text-emerald-700 tabular-nums">
                 {activeCount}
               </p>
-            </div>
+            </Link>
 
-            <div className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center">
+            <Link
+              to="/projects?status=Planned"
+              className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center hover:border-[#0F1E33]/25 hover:bg-white transition-colors"
+            >
               <p className="text-[11px] font-medium text-[#0F1E33]/70">
                 Planned
               </p>
               <p className="text-base font-bold text-slate-700 tabular-nums">
                 {plannedCount}
               </p>
-            </div>
+            </Link>
 
-            <div className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center">
+            <Link
+              to="/projects?status=Completed"
+              className="p-2.5 rounded-lg bg-white/70 border border-[#0F1E33]/10 text-center hover:border-[#0F1E33]/25 hover:bg-white transition-colors"
+            >
               <p className="text-[11px] font-medium text-[#0F1E33]/70">Done</p>
               <p className="text-base font-bold text-blue-700 tabular-nums">
                 {completedCount}
               </p>
-            </div>
+            </Link>
           </div>
 
           {/* Per-Project Progress Bars */}
@@ -95,11 +104,15 @@ const ProjectHealthCard = ({ projects, tasks, membersCount, loading }) => {
                 Task Progress
               </p>
               {projectProgress.map((item) => (
-                <div key={item.id} className="space-y-1">
+                <Link
+                  key={item.id}
+                  to={`/tasks?project=${item.id}`}
+                  className="block space-y-1 group"
+                >
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span
                       title={item.name}
-                      className="font-medium text-[#0F1E33] truncate"
+                      className="font-medium text-[#0F1E33] group-hover:underline truncate"
                     >
                       {item.name}
                     </span>
@@ -115,7 +128,7 @@ const ProjectHealthCard = ({ projects, tasks, membersCount, loading }) => {
                       style={{ width: `${item.percent}%` }}
                     />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
@@ -123,10 +136,10 @@ const ProjectHealthCard = ({ projects, tasks, membersCount, loading }) => {
           <div className="pt-2 border-t border-[#0F1E33]/10 flex items-center justify-between text-xs text-[#0F1E33]/70">
             <span>Active Team Members: {membersCount}</span>
             <Link
-              to="/team"
+              to="/team?status=Active"
               className="font-medium text-[#0F1E33] hover:underline"
             >
-              View team
+              View active
             </Link>
           </div>
         </div>

@@ -76,6 +76,9 @@ const DashboardPage = () => {
   const activeProjectsCount = projects.filter(
     (p) => p.status === "Active"
   ).length;
+  const activeMembersCount = members.filter(
+    (m) => (m.status || "Active") === "Active"
+  ).length;
 
   const getProjectName = (projectId) => {
     const project = projects.find((item) => item.id === projectId);
@@ -98,7 +101,7 @@ const DashboardPage = () => {
       label: "Team Members",
       value: members.length,
       icon: Users,
-      subtext: "Workspace team",
+      subtext: `${activeMembersCount} active`,
     },
     {
       label: "Today's Tasks",
@@ -230,11 +233,18 @@ const DashboardPage = () => {
                 const overdue = isTaskOverdue(task, today);
                 const metaLabel = `${getProjectName(task.projectId)} \u2022 Assigned to ${getMemberName(task.assigneeId)}`;
 
+                const targetUrl = overdue
+                  ? "/tasks?overdue=true"
+                  : `/tasks?project=${task.projectId}`;
+
                 return (
-                  <div
+                  <Link
                     key={task.id}
+                    to={targetUrl}
                     className={`p-3 rounded-lg border bg-white/75 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-white hover:shadow-xs transition-all ${
-                      overdue ? "border-red-200" : "border-[#0F1E33]/10"
+                      overdue
+                        ? "border-red-200 hover:border-red-300"
+                        : "border-[#0F1E33]/10 hover:border-[#0F1E33]/25"
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
@@ -270,7 +280,7 @@ const DashboardPage = () => {
                         {task.status}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
@@ -281,7 +291,7 @@ const DashboardPage = () => {
         <ProjectHealthCard
           projects={projects}
           tasks={tasks}
-          membersCount={members.length}
+          membersCount={activeMembersCount}
           loading={isInitialLoading}
         />
       </div>

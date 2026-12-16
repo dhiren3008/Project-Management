@@ -25,21 +25,21 @@
       "id": "4",
       "name": "Design System Setup",
       "description": "Standardize buttons, colors, modals, and card layouts.",
-      "status": "Completed",
+      "status": "Active",
       "createdAt": "2026-12-05"
     },
     {
       "id": "5",
       "name": "Analytics Dashboard",
       "description": "Add weekly project completion and team workload metrics.",
-      "status": "Planned",
+      "status": "Active",
       "createdAt": "2026-12-13"
     },
     {
       "id": "6",
       "name": "API Integration Audit",
       "description": "Review Axios error handling and environment config for deployment.",
-      "status": "Completed",
+      "status": "Active",
       "createdAt": "2026-12-08"
     }
   ],
@@ -48,31 +48,36 @@
       "id": "1",
       "name": "Aarav Sharma",
       "role": "Frontend Developer",
-      "email": "aarav@example.com"
+      "email": "aarav@example.com",
+      "status": "Active"
     },
     {
       "id": "2",
       "name": "Priya Patel",
       "role": "UI/UX Designer",
-      "email": "priya@example.com"
+      "email": "priya@example.com",
+      "status": "Active"
     },
     {
       "id": "3",
       "name": "Rohan Verma",
       "role": "Backend Developer",
-      "email": "rohan@example.com"
+      "email": "rohan@example.com",
+      "status": "On Leave"
     },
     {
       "id": "4",
       "name": "Sneha Nair",
       "role": "QA Engineer",
-      "email": "sneha@example.com"
+      "email": "sneha@example.com",
+      "status": "Active"
     },
     {
       "id": "5",
       "name": "Kabir Mehta",
       "role": "Project Manager",
-      "email": "kabir@example.com"
+      "email": "kabir@example.com",
+      "status": "Inactive"
     }
   ],
   "tasks": [
@@ -82,7 +87,7 @@
       "description": "Create responsive sidebar links for Desktop and Mobile.",
       "projectId": "1",
       "assigneeId": "2",
-      "status": "In Progress",
+      "status": "Done",
       "dueDate": "2026-12-17"
     },
     {
@@ -100,7 +105,7 @@
       "description": "Add project and team member dropdowns with validation.",
       "projectId": "2",
       "assigneeId": "1",
-      "status": "Todo",
+      "status": "In Progress",
       "dueDate": "2026-12-16"
     },
     {
@@ -109,7 +114,7 @@
       "description": "Check spacing and typography across mobile breakpoints.",
       "projectId": "3",
       "assigneeId": "5",
-      "status": "Todo",
+      "status": "Done",
       "dueDate": "2027-01-13"
     },
     {
@@ -127,7 +132,7 @@
       "description": "Document projects, members, and tasks JSON structure.",
       "projectId": "5",
       "assigneeId": "3",
-      "status": "Todo",
+      "status": "Done",
       "dueDate": "2027-01-13"
     }
   ],
