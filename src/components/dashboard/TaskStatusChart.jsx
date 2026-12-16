@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 const STATUS_CONFIG = [
@@ -27,7 +28,12 @@ const StatusTooltip = ({ active, payload }) => {
 };
 
 const TaskStatusChart = ({ tasks, loading }) => {
+  const navigate = useNavigate();
   const total = tasks.length;
+
+  const handleStatusClick = (statusKey) => {
+    navigate(`/tasks?status=${encodeURIComponent(statusKey)}`);
+  };
 
   const chartData = STATUS_CONFIG.map((cfg) => {
     const value = tasks.filter((t) => t.status === cfg.key).length;
@@ -47,7 +53,7 @@ const TaskStatusChart = ({ tasks, loading }) => {
           Task Distribution
         </h3>
         <p className="text-xs text-[#0F1E33]/60">
-          Breakdown by current status
+          Breakdown by status &bull; Click to filter tasks
         </p>
       </div>
 
@@ -79,9 +85,17 @@ const TaskStatusChart = ({ tasks, loading }) => {
                   outerRadius={82}
                   paddingAngle={nonZeroData.length > 1 ? 3 : 0}
                   stroke="none"
+                  className="cursor-pointer"
+                  onClick={(entry) => {
+                    if (entry?.key) handleStatusClick(entry.key);
+                  }}
                 >
                   {nonZeroData.map((entry) => (
-                    <Cell key={entry.key} fill={entry.color} />
+                    <Cell
+                      key={entry.key}
+                      fill={entry.color}
+                      className="cursor-pointer"
+                    />
                   ))}
                 </Pie>
                 <Tooltip content={<StatusTooltip />} />
@@ -101,9 +115,11 @@ const TaskStatusChart = ({ tasks, loading }) => {
 
           <div className="grid grid-cols-3 gap-2">
             {chartData.map((item) => (
-              <div
+              <button
                 key={item.key}
-                className="rounded-lg bg-white/70 border border-[#0F1E33]/10 px-2.5 py-2 text-center"
+                type="button"
+                onClick={() => handleStatusClick(item.key)}
+                className="rounded-lg bg-white/70 border border-[#0F1E33]/10 px-2.5 py-2 text-center hover:border-[#0F1E33]/25 hover:bg-white transition-colors cursor-pointer"
               >
                 <div className="inline-flex items-center gap-1.5 text-[11px] text-[#0F1E33]/75">
                   <span
@@ -115,7 +131,7 @@ const TaskStatusChart = ({ tasks, loading }) => {
                 <p className="text-sm font-bold text-[#0F1E33] tabular-nums mt-0.5">
                   {item.value}
                 </p>
-              </div>
+              </button>
             ))}
           </div>
         </>

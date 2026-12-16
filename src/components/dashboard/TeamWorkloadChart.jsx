@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   Bar,
   BarChart,
@@ -44,11 +45,14 @@ const WorkloadTooltip = ({ active, payload }) => {
 };
 
 const TeamWorkloadChart = ({ tasks, members, loading }) => {
+  const navigate = useNavigate();
+
   const data = members.map((member) => {
     const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
     const firstName = member.name.trim().split(/\s+/)[0] || member.name;
 
     return {
+      memberId: member.id,
       name: firstName,
       fullName: member.name,
       Done: memberTasks.filter((t) => t.status === "Done").length,
@@ -58,6 +62,13 @@ const TeamWorkloadChart = ({ tasks, members, loading }) => {
     };
   });
 
+  const handleBarClick = (barData) => {
+    const memberId = barData?.payload?.memberId || barData?.memberId;
+    if (memberId) {
+      navigate(`/tasks?assignee=${memberId}`);
+    }
+  };
+
   return (
     <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 flex flex-col justify-between space-y-4 min-w-0 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -66,7 +77,7 @@ const TeamWorkloadChart = ({ tasks, members, loading }) => {
             Team Workload
           </h3>
           <p className="text-xs text-[#0F1E33]/60">
-            Assigned tasks per team member by status
+            Assigned tasks per member &bull; Click a bar to view tasks
           </p>
         </div>
 
@@ -123,12 +134,21 @@ const TeamWorkloadChart = ({ tasks, members, loading }) => {
                 cursor={{ fill: "rgba(15, 30, 51, 0.04)" }}
                 content={<WorkloadTooltip />}
               />
-              <Bar dataKey="Done" stackId="tasks" fill="#10B981" barSize={28} />
+              <Bar
+                dataKey="Done"
+                stackId="tasks"
+                fill="#10B981"
+                barSize={28}
+                className="cursor-pointer"
+                onClick={handleBarClick}
+              />
               <Bar
                 dataKey="In Progress"
                 stackId="tasks"
                 fill="#B8945B"
                 barSize={28}
+                className="cursor-pointer"
+                onClick={handleBarClick}
               />
               <Bar
                 dataKey="Todo"
@@ -136,6 +156,8 @@ const TeamWorkloadChart = ({ tasks, members, loading }) => {
                 fill="#64748B"
                 radius={[4, 4, 0, 0]}
                 barSize={28}
+                className="cursor-pointer"
+                onClick={handleBarClick}
               />
             </BarChart>
           </ResponsiveContainer>

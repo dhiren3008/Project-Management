@@ -2,7 +2,14 @@ import { useState } from "react";
 import { validateTask } from "../../utils/validators";
 import Modal from "../common/Modal";
 
-const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
+const TaskModal = ({
+  onClose,
+  onSave,
+  editingTask,
+  projects,
+  members,
+  isViewOnly = false,
+}) => {
   const [formData, setFormData] = useState({
     title: editingTask?.title || "",
     description: editingTask?.description || "",
@@ -24,6 +31,7 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isViewOnly) return;
 
     const validationErrors = validateTask(formData);
     if (Object.keys(validationErrors).length > 0) {
@@ -39,11 +47,21 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
     onClose();
   };
 
+  const fieldStyle = isViewOnly
+    ? "bg-[#F4F0E8]/60 text-[#0F1E33] cursor-default opacity-100"
+    : "bg-white/80 text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]";
+
+  const modalTitle = isViewOnly
+    ? "Task Details"
+    : editingTask
+      ? "Edit Task"
+      : "New Task";
+
   return (
     <Modal
       isOpen={true}
       onClose={onClose}
-      title={editingTask ? "Edit Task" : "New Task"}
+      title={modalTitle}
       titleId="task-modal-title"
     >
       {/* Task Form */}
@@ -57,15 +75,16 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
           </label>
           <input
             id="task-title"
-            data-autofocus
+            data-autofocus={!isViewOnly ? true : undefined}
             type="text"
             name="title"
             value={formData.title}
             onChange={handleChange}
+            disabled={isViewOnly}
             aria-invalid={Boolean(errors.title)}
             aria-describedby={errors.title ? "task-title-error" : undefined}
             placeholder="e.g. Design dashboard sidebar"
-            className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
           />
           {errors.title && (
             <p id="task-title-error" className="mt-1 text-xs text-red-600">
@@ -87,11 +106,12 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
               name="projectId"
               value={formData.projectId}
               onChange={handleChange}
+              disabled={isViewOnly}
               aria-invalid={Boolean(errors.projectId)}
               aria-describedby={
                 errors.projectId ? "task-project-error" : undefined
               }
-              className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
             >
               <option value="">Select a project</option>
               {projects.map((project) => (
@@ -119,18 +139,31 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
               name="assigneeId"
               value={formData.assigneeId}
               onChange={handleChange}
+              disabled={isViewOnly}
               aria-invalid={Boolean(errors.assigneeId)}
               aria-describedby={
                 errors.assigneeId ? "task-assignee-error" : undefined
               }
-              className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
             >
               <option value="">Select team member</option>
-              {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name}
-                </option>
-              ))}
+              {members.map((member) => {
+                const memberStatus = member.status || "Active";
+                const isInactive =
+                  memberStatus === "Inactive" &&
+                  member.id !== formData.assigneeId;
+
+                return (
+                  <option
+                    key={member.id}
+                    value={member.id}
+                    disabled={isInactive}
+                  >
+                    {member.name}
+                    {memberStatus !== "Active" ? ` (${memberStatus})` : ""}
+                  </option>
+                );
+              })}
             </select>
             {errors.assigneeId && (
               <p id="task-assignee-error" className="mt-1 text-xs text-red-600">
@@ -153,9 +186,10 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
               name="status"
               value={formData.status}
               onChange={handleChange}
+              disabled={isViewOnly}
               aria-invalid={Boolean(errors.status)}
               aria-describedby={errors.status ? "task-status-error" : undefined}
-              className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
             >
               <option value="Todo">Todo</option>
               <option value="In Progress">In Progress</option>
@@ -181,11 +215,12 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
               name="dueDate"
               value={formData.dueDate}
               onChange={handleChange}
+              disabled={isViewOnly}
               aria-invalid={Boolean(errors.dueDate)}
               aria-describedby={
                 errors.dueDate ? "task-due-date-error" : undefined
               }
-              className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
             />
             {errors.dueDate && (
               <p id="task-due-date-error" className="mt-1 text-xs text-red-600">
@@ -205,15 +240,16 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
           <textarea
             id="task-description"
             name="description"
-            rows={3}
+            rows={isViewOnly ? 4 : 3}
             value={formData.description}
             onChange={handleChange}
+            disabled={isViewOnly}
             aria-invalid={Boolean(errors.description)}
             aria-describedby={
               errors.description ? "task-description-error" : undefined
             }
             placeholder="Describe what needs to be done..."
-            className="w-full rounded-lg border border-[#0F1E33]/20 bg-white/80 px-3 py-2 text-sm text-[#0F1E33] focus:outline-none focus:ring-2 focus:ring-[#B8945B]"
+            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
           />
           {errors.description && (
             <p
@@ -227,19 +263,32 @@ const TaskModal = ({ onClose, onSave, editingTask, projects, members }) => {
 
         {/* Modal Buttons */}
         <div className="pt-2 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
-          >
-            {editingTask ? "Update Task" : "Create Task"}
-          </button>
+          {isViewOnly ? (
+            <button
+              type="button"
+              data-autofocus
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
+            >
+              Close
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg border border-[#0F1E33]/20 text-[#0F1E33] text-sm font-medium hover:bg-[#F4F0E8] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
+              >
+                {editingTask ? "Update Task" : "Create Task"}
+              </button>
+            </>
+          )}
         </div>
       </form>
     </Modal>
