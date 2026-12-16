@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   Calendar,
@@ -71,12 +72,26 @@ const TaskPage = () => {
   const [deletingTask, setDeletingTask] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Search, filter, and sort state
+  // Search, filter, and sort state (filters stay synced with URL query params)
+  const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [projectFilter, setProjectFilter] = useState("All");
-  const [assigneeFilter, setAssigneeFilter] = useState("All");
   const [sortBy, setSortBy] = useState("dueDateAsc");
+
+  const statusFilter = searchParams.get("status") || "All";
+  const projectFilter = searchParams.get("project") || "All";
+  const assigneeFilter = searchParams.get("assignee") || "All";
+  const overdueOnly = searchParams.get("overdue") === "true";
+
+  const updateFilterParam = (key, value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (!value || value === "All") {
+      nextParams.delete(key);
+    } else {
+      nextParams.set(key, value);
+    }
+    setSearchParams(nextParams, { replace: true });
+    setCurrentPage(1);
+  };
 
   const handleRetry = () => {
     dispatch(fetchTasks());
@@ -135,8 +150,15 @@ const TaskPage = () => {
       projectFilter === "All" || task.projectId === projectFilter;
     const matchesAssignee =
       assigneeFilter === "All" || task.assigneeId === assigneeFilter;
+    const matchesOverdue = !overdueOnly || isTaskOverdue(task, today);
 
-    return matchesSearch && matchesStatus && matchesProject && matchesAssignee;
+    return (
+      matchesSearch &&
+      matchesStatus &&
+      matchesProject &&
+      matchesAssignee &&
+      matchesOverdue
+    );
   });
 
   // Step 2: Sort a copy of the filtered list so Redux state is never mutated
@@ -165,14 +187,13 @@ const TaskPage = () => {
     statusFilter !== "All" ||
     projectFilter !== "All" ||
     assigneeFilter !== "All" ||
+    overdueOnly ||
     sortBy !== "dueDateAsc";
 
   const handleResetFilters = () => {
     setSearchTerm("");
-    setStatusFilter("All");
-    setProjectFilter("All");
-    setAssigneeFilter("All");
     setSortBy("dueDateAsc");
+    setSearchParams({}, { replace: true });
     setCurrentPage(1);
   };
 
@@ -238,7 +259,7 @@ const TaskPage = () => {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium shadow-xs hover:bg-[#0F1E33]/90 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>New Task</span>
@@ -263,7 +284,7 @@ const TaskPage = () => {
       )}
 
       {/* Search, Filter, and Sort Bar */}
-      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
+      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
           {/* Search by task title */}
           <SearchInput
@@ -283,10 +304,7 @@ const TaskPage = () => {
           {/* Filter by status */}
           <SelectField
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => updateFilterParam("status", e.target.value)}
             ariaLabel="Filter by status"
           >
             <option value="All">All Statuses</option>
@@ -298,10 +316,7 @@ const TaskPage = () => {
           {/* Filter by project */}
           <SelectField
             value={projectFilter}
-            onChange={(e) => {
-              setProjectFilter(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => updateFilterParam("project", e.target.value)}
             ariaLabel="Filter by project"
           >
             <option value="All">All Projects</option>
@@ -315,10 +330,7 @@ const TaskPage = () => {
           {/* Filter by team member */}
           <SelectField
             value={assigneeFilter}
-            onChange={(e) => {
-              setAssigneeFilter(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => updateFilterParam("assignee", e.target.value)}
             ariaLabel="Filter by team member"
           >
             <option value="All">All Members</option>
@@ -345,11 +357,23 @@ const TaskPage = () => {
         </div>
 
         {hasActiveFilters && (
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              {overdueOnly && (
+                <button
+                  type="button"
+                  onClick={() => updateFilterParam("overdue", "")}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-[11px] font-medium text-red-700 hover:bg-red-100 cursor-pointer"
+                >
+                  <AlertCircle className="h-3 w-3" />
+                  <span>Overdue only &times;</span>
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs font-medium text-[#0F1E33]/75 hover:text-[#0F1E33] underline cursor-pointer"
+              className="text-xs font-medium text-[#0F1E33]/75 hover:text-[#0F1E33] underline cursor-pointer ml-auto"
             >
               Reset filters
             </button>
@@ -410,8 +434,10 @@ const TaskPage = () => {
               return (
                 <div
                   key={task.id}
-                  className={`bg-[#FCFBF7] rounded-xl border p-3.5 flex flex-col justify-between space-y-2.5 hover:shadow-sm transition-shadow ${
-                    overdue ? "border-red-200" : "border-[#0F1E33]/10"
+                  className={`bg-[#FCFBF7] rounded-xl border p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:shadow-md transition-all ${
+                    overdue
+                      ? "border-red-200 hover:border-red-300"
+                      : "border-[#0F1E33]/10 hover:border-[#0F1E33]/20"
                   }`}
                 >
                   <div className="space-y-2">

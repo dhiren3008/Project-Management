@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import {
   Activity,
   Calendar,
@@ -50,14 +51,28 @@ const ProjectPage = () => {
     (state) => state.projects
   );
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [deletingProject, setDeletingProject] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
   const [sortBy, setSortBy] = useState("newest");
   const [isInitialFetch, setIsInitialFetch] = useState(() => projects.length === 0);
+
+  // Read status filter from URL so sidebar quick filters work directly
+  const statusFilter = searchParams.get("status") || "All";
+
+  const handleStatusFilterChange = (nextStatus) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextStatus === "All") {
+      nextParams.delete("status");
+    } else {
+      nextParams.set("status", nextStatus);
+    }
+    setSearchParams(nextParams, { replace: true });
+    setCurrentPage(1);
+  };
 
   useEffect(() => {
     let active = true;
@@ -118,8 +133,8 @@ const ProjectPage = () => {
 
   const handleResetFilters = () => {
     setSearchTerm("");
-    setStatusFilter("All");
     setSortBy("newest");
+    setSearchParams({}, { replace: true });
     setCurrentPage(1);
   };
 
@@ -192,7 +207,7 @@ const ProjectPage = () => {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium shadow-xs hover:bg-[#0F1E33]/90 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>New Project</span>
@@ -217,7 +232,7 @@ const ProjectPage = () => {
       )}
 
       {/* Search, Filter, and Sort Bar */}
-      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
+      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {/* Search by project name or description */}
           <SearchInput
@@ -236,10 +251,7 @@ const ProjectPage = () => {
           {/* Filter by status */}
           <SelectField
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setCurrentPage(1);
-            }}
+            onChange={(e) => handleStatusFilterChange(e.target.value)}
             ariaLabel="Filter by status"
           >
             <option value="All">All Statuses</option>
@@ -331,7 +343,7 @@ const ProjectPage = () => {
               return (
                 <div
                   key={project.id}
-                  className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 flex flex-col justify-between space-y-2.5 hover:shadow-sm transition-shadow"
+                  className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-md transition-all"
                 >
                   {/* Top Icon & Status Badge */}
                   <div className="space-y-2">

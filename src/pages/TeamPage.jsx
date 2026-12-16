@@ -217,7 +217,7 @@ const TeamPage = () => {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium hover:bg-[#0F1E33]/90 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0F1E33] text-[#F4F0E8] text-sm font-medium shadow-xs hover:bg-[#0F1E33]/90 active:scale-[0.99] transition-all cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span>New Member</span>
@@ -242,7 +242,7 @@ const TeamPage = () => {
       )}
 
       {/* Search, Filter, and Sort Bar */}
-      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
+      <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {/* Search by member name or email */}
           <SearchInput
@@ -354,7 +354,7 @@ const TeamPage = () => {
             {paginatedItems.map((member) => (
               <div
                 key={member.id}
-                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 flex flex-col justify-between space-y-3 hover:shadow-sm transition-shadow"
+                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 flex flex-col justify-between space-y-3 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-md transition-all"
               >
                 {/* Member Avatar, Name & Role */}
                 <div className="space-y-2.5">

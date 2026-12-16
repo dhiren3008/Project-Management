@@ -176,7 +176,7 @@ const DashboardPage = () => {
       {/* Main Dashboard Grid: Today's & Overdue Tasks + Project Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Today's & Overdue Tasks Card */}
-        <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 space-y-4">
+        <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 space-y-4 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-semibold text-[#0F1E33]">
@@ -233,7 +233,7 @@ const DashboardPage = () => {
                 return (
                   <div
                     key={task.id}
-                    className={`p-3 rounded-lg border bg-white/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${
+                    className={`p-3 rounded-lg border bg-white/75 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-white hover:shadow-xs transition-all ${
                       overdue ? "border-red-200" : "border-[#0F1E33]/10"
                     }`}
                   >

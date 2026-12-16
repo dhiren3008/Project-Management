@@ -26,7 +26,7 @@ const Navbar = ({ isSidebarOpen = false, onMenuClick }) => {
   const todayLabel = formatTodayLabel();
 
   return (
-    <header className="h-14 bg-[#FCFBF7] border-b border-[#0F1E33]/10 px-4 md:px-6 flex items-center justify-between gap-3 shrink-0">
+    <header className="h-14 bg-[#FCFBF7]/95 backdrop-blur-md border-b border-[#0F1E33]/10 px-4 md:px-6 flex items-center justify-between gap-3 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         {/* Hamburger button only visible on small screens */}
         <button

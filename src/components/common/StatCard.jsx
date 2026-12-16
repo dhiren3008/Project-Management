@@ -3,10 +3,14 @@
  */
 export const StatCard = ({ label, value, icon: Icon, subtext }) => {
   return (
-    <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5">
-      <div className="flex items-center justify-between text-[#0F1E33]/65">
+    <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 shadow-[0_1px_2px_rgba(15,30,51,0.04)] hover:border-[#0F1E33]/20 hover:shadow-sm transition-all">
+      <div className="flex items-center justify-between gap-2 text-[#0F1E33]/65">
         <span className="text-xs font-medium">{label}</span>
-        {Icon && <Icon className="h-4 w-4 text-[#B8945B] shrink-0" />}
+        {Icon && (
+          <div className="h-7 w-7 rounded-lg bg-[#F4F0E8] border border-[#0F1E33]/10 flex items-center justify-center shrink-0">
+            <Icon className="h-3.5 w-3.5 text-[#B8945B]" />
+          </div>
+        )}
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-2xl font-bold text-[#0F1E33] tabular-nums">{value}</p>
@@ -26,11 +30,11 @@ export const StatCardGridSkeleton = ({ count = 4 }) => {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
+          className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2.5 shadow-[0_1px_2px_rgba(15,30,51,0.04)] animate-pulse"
         >
           <div className="flex items-center justify-between">
             <div className="h-3.5 w-24 bg-slate-200 rounded" />
-            <div className="h-4 w-4 bg-slate-200 rounded" />
+            <div className="h-7 w-7 bg-slate-200 rounded-lg" />
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <div className="h-7 w-12 bg-slate-200 rounded" />

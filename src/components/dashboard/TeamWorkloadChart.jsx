@@ -59,7 +59,7 @@ const TeamWorkloadChart = ({ tasks, members, loading }) => {
   });
 
   return (
-    <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 flex flex-col justify-between space-y-4 min-w-0">
+    <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 flex flex-col justify-between space-y-4 min-w-0 shadow-[0_1px_2px_rgba(15,30,51,0.04)]">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h3 className="text-base font-semibold text-[#0F1E33]">
