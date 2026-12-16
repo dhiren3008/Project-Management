@@ -140,8 +140,8 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Main Dashboard Grid: Today's Tasks + Project Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {/* Main Dashboard Grid: Today's Tasks + Project Summary (items-start stops shorter cards from stretching) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         {/* Today's Tasks Card */}
         <div className="lg:col-span-2 bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
@@ -185,7 +185,8 @@ const DashboardPage = () => {
               to plan ahead.
             </div>
           ) : (
-            <div className="space-y-2.5">
+            /* Keep Today's Tasks compact when there are 5+ tasks by scrolling inside the card */
+            <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {todaysTasks.map((task) => (
                 <div
                   key={task.id}
