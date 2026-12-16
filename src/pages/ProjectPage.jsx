@@ -4,6 +4,7 @@ import {
   Activity,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   Folder,
   Pencil,
   Plus,
@@ -19,6 +20,8 @@ import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
 import { SearchInput, SelectField } from "../components/common/FilterControls";
+import EmptyState from "../components/common/EmptyState";
+import { useToast } from "../utils/useToast";
 import ProjectSkeleton from "../components/projects/ProjectSkeleton";
 import ProjectModal from "../components/projects/ProjectModal";
 import DeleteProjectModal from "../components/projects/DeleteProjectModal";
@@ -42,6 +45,7 @@ const statusStyles = {
 
 const ProjectPage = () => {
   const dispatch = useDispatch();
+  const toast = useToast();
   const { items: projects, loading, error } = useSelector(
     (state) => state.projects
   );
@@ -144,18 +148,33 @@ const ProjectPage = () => {
           ...formData,
         })
       );
+      toast.success("Project updated", formData.name);
     } else {
       dispatch(addProject(formData));
+      toast.success("Project created", formData.name);
     }
+  };
+
+  const handleStatusChange = (project, nextStatus) => {
+    if (nextStatus === project.status) return;
+    dispatch(
+      updateProject(project.id, {
+        ...project,
+        status: nextStatus,
+      })
+    );
+    toast.success("Status updated", `${project.name} \u2192 ${nextStatus}`);
   };
 
   const handleConfirmDelete = () => {
     if (deletingProject) {
+      const deletedName = deletingProject.name;
       if (paginatedItems.length === 1 && safePage > 1) {
         setCurrentPage(safePage - 1);
       }
       dispatch(deleteProject(deletingProject.id));
       setDeletingProject(null);
+      toast.success("Project deleted", deletedName);
     }
   };
 
@@ -287,11 +306,21 @@ const ProjectPage = () => {
       {showInitialSkeleton ? (
         <ProjectSkeleton />
       ) : sortedProjects.length === 0 ? (
-        <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
-          {projects.length === 0
-            ? 'No projects yet. Click "+ New Project" to add one!'
-            : "No projects match your current search or filters."}
-        </div>
+        <EmptyState
+          icon={Folder}
+          title={
+            projects.length === 0
+              ? "No projects yet"
+              : "No matching projects found"
+          }
+          description={
+            projects.length === 0
+              ? "Create your first project to start organizing tasks and timelines."
+              : "Try adjusting your search query or status filter."
+          }
+          actionLabel={projects.length === 0 ? "New Project" : "Reset filters"}
+          onAction={projects.length === 0 ? handleOpenAdd : handleResetFilters}
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -308,22 +337,38 @@ const ProjectPage = () => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <Folder className="h-4 w-4 text-[#B8945B]" />
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${badge.pill}`}
-                      >
+                      <div className="relative inline-flex items-center">
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${badge.dot}`}
+                          className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
                         />
-                        {project.status}
-                      </span>
+                        <select
+                          value={project.status}
+                          onChange={(e) =>
+                            handleStatusChange(project, e.target.value)
+                          }
+                          aria-label={`Change status for ${project.name}`}
+                          className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
+                        >
+                          <option value="Planned">Planned</option>
+                          <option value="Active">Active</option>
+                          <option value="Completed">Completed</option>
+                        </select>
+                        <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                      </div>
                     </div>
 
                     {/* Compact Title & Description */}
                     <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-[#0F1E33] truncate">
+                      <h4
+                        title={project.name}
+                        className="text-sm font-semibold text-[#0F1E33] truncate"
+                      >
                         {project.name}
                       </h4>
-                      <p className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8">
+                      <p
+                        title={project.description}
+                        className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
+                      >
                         {project.description}
                       </p>
                     </div>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  AlertCircle,
   Calendar,
   CheckCircle2,
   CheckSquare,
+  ChevronDown,
   Clock,
   Folder,
   ListTodo,
@@ -24,6 +26,9 @@ import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
 import { SearchInput, SelectField } from "../components/common/FilterControls";
+import EmptyState from "../components/common/EmptyState";
+import { getTodayDate, isTaskOverdue } from "../utils/date";
+import { useToast } from "../utils/useToast";
 import TaskSkeleton from "../components/tasks/TaskSkeleton";
 import TaskModal from "../components/tasks/TaskModal";
 import DeleteTaskModal from "../components/tasks/DeleteTaskModal";
@@ -47,6 +52,7 @@ const statusStyles = {
 
 const TaskPage = () => {
   const dispatch = useDispatch();
+  const toast = useToast();
   const {
     items: tasks,
     loading: tasksLoading,
@@ -57,6 +63,7 @@ const TaskPage = () => {
 
   const [isInitialFetch, setIsInitialFetch] = useState(() => tasks.length === 0);
   const showInitialSkeleton = isInitialFetch && tasksLoading && tasks.length === 0;
+  const today = getTodayDate();
 
   // Modal & pagination state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -187,18 +194,33 @@ const TaskPage = () => {
           ...formData,
         })
       );
+      toast.success("Task updated", formData.title);
     } else {
       dispatch(addTask(formData));
+      toast.success("Task created", formData.title);
     }
+  };
+
+  const handleStatusChange = (task, nextStatus) => {
+    if (nextStatus === task.status) return;
+    dispatch(
+      updateTask(task.id, {
+        ...task,
+        status: nextStatus,
+      })
+    );
+    toast.success("Status updated", `${task.title} \u2192 ${nextStatus}`);
   };
 
   const handleConfirmDelete = () => {
     if (deletingTask) {
+      const deletedTitle = deletingTask.title;
       if (paginatedItems.length === 1 && safePage > 1) {
         setCurrentPage(safePage - 1);
       }
       dispatch(deleteTask(deletingTask.id));
       setDeletingTask(null);
+      toast.success("Task deleted", deletedTitle);
     }
   };
 
@@ -365,42 +387,77 @@ const TaskPage = () => {
       {showInitialSkeleton ? (
         <TaskSkeleton />
       ) : sortedTasks.length === 0 ? (
-        <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
-          {tasks.length === 0
-            ? 'No tasks yet. Click "+ New Task" to add one!'
-            : "No tasks match your current search or filters."}
-        </div>
+        <EmptyState
+          icon={CheckSquare}
+          title={tasks.length === 0 ? "No tasks yet" : "No matching tasks found"}
+          description={
+            tasks.length === 0
+              ? "Add your first task to assign work and track due dates."
+              : "Try clearing or changing your search, status, project, or member filters."
+          }
+          actionLabel={tasks.length === 0 ? "New Task" : "Reset filters"}
+          onAction={tasks.length === 0 ? handleOpenAdd : handleResetFilters}
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {paginatedItems.map((task) => {
               const badge = statusStyles[task.status] || statusStyles.Todo;
+              const overdue = isTaskOverdue(task, today);
+              const projectName = getProjectName(task.projectId);
+              const memberName = getMemberName(task.assigneeId);
 
               return (
                 <div
                   key={task.id}
-                  className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 flex flex-col justify-between space-y-2.5 hover:shadow-sm transition-shadow"
+                  className={`bg-[#FCFBF7] rounded-xl border p-3.5 flex flex-col justify-between space-y-2.5 hover:shadow-sm transition-shadow ${
+                    overdue ? "border-red-200" : "border-[#0F1E33]/10"
+                  }`}
                 >
                   <div className="space-y-2">
                     {/* Top Icon & Status Pill */}
                     <div className="flex items-center justify-between gap-2">
                       <CheckSquare className="h-4 w-4 text-[#B8945B]" />
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium ${badge.pill}`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${badge.dot}`}
-                        />
-                        {task.status}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {overdue && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-50 text-red-700">
+                            <AlertCircle className="h-3 w-3" />
+                            Overdue
+                          </span>
+                        )}
+                        <div className="relative inline-flex items-center">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${badge.dot} absolute left-2 pointer-events-none`}
+                          />
+                          <select
+                            value={task.status}
+                            onChange={(e) =>
+                              handleStatusChange(task, e.target.value)
+                            }
+                            aria-label={`Change status for ${task.title}`}
+                            className={`appearance-none pl-4.5 pr-5 py-0.5 rounded-full text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B8945B] ${badge.pill}`}
+                          >
+                            <option value="Todo">Todo</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Done">Done</option>
+                          </select>
+                          <ChevronDown className="h-3 w-3 absolute right-1.5 pointer-events-none opacity-65" />
+                        </div>
+                      </div>
                     </div>
 
                     {/* Title & Description */}
                     <div className="space-y-1">
-                      <h4 className="text-sm font-semibold text-[#0F1E33] truncate">
+                      <h4
+                        title={task.title}
+                        className="text-sm font-semibold text-[#0F1E33] truncate"
+                      >
                         {task.title}
                       </h4>
-                      <p className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8">
+                      <p
+                        title={task.description}
+                        className="text-xs text-[#0F1E33]/65 line-clamp-2 min-h-8"
+                      >
                         {task.description}
                       </p>
                     </div>
@@ -409,14 +466,14 @@ const TaskPage = () => {
                     <div className="space-y-1 pt-1 text-[11px] text-[#0F1E33]/75">
                       <div className="flex items-center gap-1.5">
                         <Folder className="h-3 w-3 text-[#B8945B] shrink-0" />
-                        <span className="truncate">
-                          {getProjectName(task.projectId)}
+                        <span title={projectName} className="truncate">
+                          {projectName}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <User className="h-3 w-3 text-[#B8945B] shrink-0" />
-                        <span className="truncate">
-                          {getMemberName(task.assigneeId)}
+                        <span title={memberName} className="truncate">
+                          {memberName}
                         </span>
                       </div>
                     </div>
@@ -424,8 +481,14 @@ const TaskPage = () => {
 
                   {/* Bottom Row: Due Date on Left, Edit & Delete on Bottom Right */}
                   <div className="pt-2 border-t border-[#0F1E33]/10 flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-1 text-[11px] text-[#0F1E33]/55">
-                      <Calendar className="h-3 w-3" />
+                    <div
+                      className={`inline-flex items-center gap-1 text-[11px] ${
+                        overdue
+                          ? "text-red-600 font-medium"
+                          : "text-[#0F1E33]/55"
+                      }`}
+                    >
+                      <Calendar className="h-3 w-3 shrink-0" />
                       <span>{task.dueDate || "No date"}</span>
                     </div>
 

@@ -21,6 +21,8 @@ import { paginateItems } from "../utils/pagination";
 import { StatCard, StatCardGridSkeleton } from "../components/common/StatCard";
 import Pagination from "../components/common/Pagination";
 import { SearchInput, SelectField } from "../components/common/FilterControls";
+import EmptyState from "../components/common/EmptyState";
+import { useToast } from "../utils/useToast";
 import TeamSkeleton from "../components/team/TeamSkeleton";
 import TeamModal from "../components/team/TeamModal";
 import DeleteMemberModal from "../components/team/DeleteMemberModal";
@@ -39,6 +41,7 @@ const getInitials = (name = "") => {
 
 const TeamPage = () => {
   const dispatch = useDispatch();
+  const toast = useToast();
   const { items: members, loading, error } = useSelector((state) => state.team);
   const { items: tasks } = useSelector((state) => state.tasks);
 
@@ -181,18 +184,22 @@ const TeamPage = () => {
           ...formData,
         })
       );
+      toast.success("Member updated", formData.name);
     } else {
       dispatch(addMember(formData));
+      toast.success("Member added", formData.name);
     }
   };
 
   const handleConfirmDelete = () => {
     if (deletingMember) {
+      const removedName = deletingMember.name;
       if (paginatedItems.length === 1 && safePage > 1) {
         setCurrentPage(safePage - 1);
       }
       dispatch(deleteMember(deletingMember.id));
       setDeletingMember(null);
+      toast.success("Member removed", removedName);
     }
   };
 
@@ -326,11 +333,21 @@ const TeamPage = () => {
       {showInitialSkeleton ? (
         <TeamSkeleton />
       ) : sortedMembers.length === 0 ? (
-        <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
-          {members.length === 0
-            ? 'No team members yet. Click "+ New Member" to add one!'
-            : "No team members match your current search or filters."}
-        </div>
+        <EmptyState
+          icon={Users}
+          title={
+            members.length === 0
+              ? "No team members yet"
+              : "No matching team members"
+          }
+          description={
+            members.length === 0
+              ? "Add your first teammate so you can assign tasks across projects."
+              : "Try updating your search text or role filter."
+          }
+          actionLabel={members.length === 0 ? "New Member" : "Reset filters"}
+          onAction={members.length === 0 ? handleOpenAdd : handleResetFilters}
+        />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -346,10 +363,16 @@ const TeamPage = () => {
                       {getInitials(member.name) || "?"}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-[#0F1E33] truncate">
+                      <h4
+                        title={member.name}
+                        className="text-sm font-semibold text-[#0F1E33] truncate"
+                      >
                         {member.name}
                       </h4>
-                      <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F0E8] text-[#0F1E33]/80">
+                      <span
+                        title={member.role}
+                        className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F4F0E8] text-[#0F1E33]/80 max-w-full truncate"
+                      >
                         {member.role}
                       </span>
                     </div>
@@ -358,7 +381,9 @@ const TeamPage = () => {
                   {/* Email */}
                   <div className="flex items-center gap-1.5 text-xs text-[#0F1E33]/70">
                     <Mail className="h-3.5 w-3.5 text-[#B8945B] shrink-0" />
-                    <span className="truncate">{member.email}</span>
+                    <span title={member.email} className="truncate">
+                      {member.email}
+                    </span>
                   </div>
                 </div>
 
