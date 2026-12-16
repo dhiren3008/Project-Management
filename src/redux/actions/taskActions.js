@@ -1,5 +1,6 @@
 import axiosClient from "../../api/axiosClient";
 import { wait } from "../../utils/delay";
+import { resolveNextId } from "../../utils/id";
 import {
   TASKS_REQUEST,
   TASKS_SUCCESS,
@@ -30,10 +31,20 @@ export const fetchTasks = () => async (dispatch, getState) => {
 };
 
 // 2. Create a new task
-export const addTask = (taskData) => async (dispatch) => {
+export const addTask = (taskData) => async (dispatch, getState) => {
   dispatch({ type: TASKS_REQUEST });
   try {
-    const response = await axiosClient.post("/tasks", taskData);
+    const id =
+      taskData.id ||
+      (await resolveNextId(
+        getState().tasks.items,
+        async () => (await axiosClient.get("/tasks")).data
+      ));
+    const newTask = {
+      id,
+      ...taskData,
+    };
+    const response = await axiosClient.post("/tasks", newTask);
     dispatch({ type: ADD_TASK_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: TASKS_FAILURE, payload: getErrorMessage(error) });

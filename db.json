@@ -41,6 +41,90 @@
       "description": "Review Axios error handling and environment config for deployment.",
       "status": "Active",
       "createdAt": "2026-12-08"
+    },
+    {
+      "id": "7",
+      "name": "Client Onboarding Flow",
+      "description": "Build guided setup checklist and welcome tour for new workspace admins.",
+      "status": "Active",
+      "createdAt": "2026-12-04"
+    },
+    {
+      "id": "8",
+      "name": "Notification Service",
+      "description": "Implement email and in-app alerts for task assignments and deadlines.",
+      "status": "Planned",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "9",
+      "name": "Role-Based Access Control",
+      "description": "Define admin, manager, and contributor permissions across modules.",
+      "status": "Active",
+      "createdAt": "2026-12-09"
+    },
+    {
+      "id": "10",
+      "name": "Sprint Retro Tracker",
+      "description": "Collect team feedback, action items, and velocity notes after each sprint.",
+      "status": "Completed",
+      "createdAt": "2026-11-28"
+    },
+    {
+      "id": "11",
+      "name": "Global Search Indexing",
+      "description": "Add unified search across projects, tasks, and team member profiles.",
+      "status": "Planned",
+      "createdAt": "2026-12-15"
+    },
+    {
+      "id": "12",
+      "name": "Accessibility Compliance",
+      "description": "Audit keyboard navigation, focus states, and ARIA attributes for WCAG AA.",
+      "status": "Completed",
+      "createdAt": "2026-12-02"
+    },
+    {
+      "id": "13",
+      "name": "Invoice Export Engine",
+      "description": "Generate downloadable PDF and CSV billing summaries for enterprise clients.",
+      "status": "Active",
+      "createdAt": "2026-12-07"
+    },
+    {
+      "id": "14",
+      "name": "Performance Optimization",
+      "description": "Reduce bundle size and optimize route chunk loading for slower networks.",
+      "status": "Planned",
+      "createdAt": "2026-12-16"
+    },
+    {
+      "id": "15",
+      "name": "Calendar Sync Integration",
+      "description": "Sync task due dates and project milestones with external calendars.",
+      "status": "Planned",
+      "createdAt": "2026-12-15"
+    },
+    {
+      "id": "16",
+      "name": "QA Regression Suite",
+      "description": "Automate end-to-end smoke checks for critical project and task flows.",
+      "status": "Active",
+      "createdAt": "2026-12-06"
+    },
+    {
+      "id": "17",
+      "name": "Legacy Data Migration",
+      "description": "Clean and import historical project records into the new workspace schema.",
+      "status": "Completed",
+      "createdAt": "2026-11-25"
+    },
+    {
+      "id": "18",
+      "name": "Documentation Hub",
+      "description": "Publish internal developer guides, component specs, and API conventions.",
+      "status": "Completed",
+      "createdAt": "2026-12-01"
     }
   ],
   "members": [
@@ -78,6 +162,97 @@
       "role": "Project Manager",
       "email": "kabir@example.com",
       "status": "Inactive"
+    },
+    {
+      "id": "6",
+      "name": "Ananya Iyer",
+      "role": "Full Stack Developer",
+      "email": "ananya@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "7",
+      "name": "Vikram Joshi",
+      "role": "DevOps Engineer",
+      "email": "vikram@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "8",
+      "name": "Meera Kulkarni",
+      "role": "Product Designer",
+      "email": "meera@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "9",
+      "name": "Siddharth Rao",
+      "role": "Backend Developer",
+      "email": "siddharth@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "10",
+      "name": "Ishita Deshmukh",
+      "role": "QA Engineer",
+      "email": "ishita@example.com",
+      "status": "On Leave"
+    },
+    {
+      "id": "11",
+      "name": "Arjun Malhotra",
+      "role": "Tech Lead",
+      "email": "arjun@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "12",
+      "name": "Neha Kapoor",
+      "role": "Frontend Developer",
+      "email": "neha@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "13",
+      "name": "Devansh Bansal",
+      "role": "Mobile Developer",
+      "email": "devansh@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "14",
+      "name": "Tanya Chatterjee",
+      "role": "Data Analyst",
+      "email": "tanya@example.com",
+      "status": "On Leave"
+    },
+    {
+      "id": "15",
+      "name": "Karan Khanna",
+      "role": "Security Engineer",
+      "email": "karan@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "16",
+      "name": "Riya Sen",
+      "role": "UI/UX Designer",
+      "email": "riya@example.com",
+      "status": "Active"
+    },
+    {
+      "id": "17",
+      "name": "Nikhil Menon",
+      "role": "Scrum Master",
+      "email": "nikhil@example.com",
+      "status": "Inactive"
+    },
+    {
+      "name": "Aniket M",
+      "role": "FullStack dev",
+      "email": "ani@gmail.com",
+      "status": "Active",
+      "id": "WzZijPxB4zs"
     }
   ],
   "tasks": [
@@ -134,6 +309,114 @@
       "assigneeId": "3",
       "status": "Done",
       "dueDate": "2027-01-13"
+    },
+    {
+      "id": "7",
+      "title": "Draft onboarding checklist UI",
+      "description": "Design step-by-step setup cards for first-time workspace admins.",
+      "projectId": "7",
+      "assigneeId": "8",
+      "status": "In Progress",
+      "dueDate": "2026-12-16"
+    },
+    {
+      "id": "8",
+      "title": "Configure email alert templates",
+      "description": "Create responsive HTML templates for task assignment emails.",
+      "projectId": "8",
+      "assigneeId": "6",
+      "status": "Todo",
+      "dueDate": "2026-12-22"
+    },
+    {
+      "id": "9",
+      "title": "Define role permission matrix",
+      "description": "Map create, edit, and delete capabilities across user roles.",
+      "projectId": "9",
+      "assigneeId": "11",
+      "status": "In Progress",
+      "dueDate": "2026-12-14"
+    },
+    {
+      "id": "10",
+      "title": "Export sprint velocity report",
+      "description": "Compile completed story points and carryover stats for Q4.",
+      "projectId": "10",
+      "assigneeId": "14",
+      "status": "Done",
+      "dueDate": "2026-12-10"
+    },
+    {
+      "id": "11",
+      "title": "Index task titles for quick search",
+      "description": "Add debounced keyword matching across tasks and projects.",
+      "projectId": "11",
+      "assigneeId": "12",
+      "status": "Todo",
+      "dueDate": "2026-12-28"
+    },
+    {
+      "id": "12",
+      "title": "Verify modal focus trapping",
+      "description": "Test Escape key and Tab cycling across all form dialogs.",
+      "projectId": "12",
+      "assigneeId": "4",
+      "status": "Done",
+      "dueDate": "2026-12-15"
+    },
+    {
+      "id": "13",
+      "title": "Build CSV invoice generator",
+      "description": "Format monthly billing line items into downloadable CSV files.",
+      "projectId": "13",
+      "assigneeId": "9",
+      "status": "In Progress",
+      "dueDate": "2026-12-15"
+    },
+    {
+      "id": "14",
+      "title": "Analyze Vite chunk splitting",
+      "description": "Split chart vendor dependencies to reduce initial bundle load.",
+      "projectId": "14",
+      "assigneeId": "7",
+      "status": "Todo",
+      "dueDate": "2027-01-05"
+    },
+    {
+      "id": "15",
+      "title": "Prototype calendar milestone sync",
+      "description": "Map task due dates to ICS feed events for team calendars.",
+      "projectId": "15",
+      "assigneeId": "13",
+      "status": "Todo",
+      "dueDate": "2027-01-09"
+    },
+    {
+      "id": "16",
+      "title": "Write regression test scenarios",
+      "description": "Document automated test cases for filter, sort, and pagination.",
+      "projectId": "16",
+      "assigneeId": "10",
+      "status": "In Progress",
+      "dueDate": "2026-12-19"
+    },
+    {
+      "id": "17",
+      "title": "Validate legacy record imports",
+      "description": "Check imported project timestamps and normalize date formats.",
+      "projectId": "17",
+      "assigneeId": "15",
+      "status": "Done",
+      "dueDate": "2026-12-11"
+    },
+    {
+      "id": "18",
+      "title": "Polish design token docs",
+      "description": "Update Navy, Cream, and Gold color usage examples in docs.",
+      "projectId": "18",
+      "assigneeId": "16",
+      "status": "Done",
+      "dueDate": "2026-12-16"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

@@ -1,5 +1,6 @@
 import axiosClient from "../../api/axiosClient";
 import { wait } from "../../utils/delay";
+import { resolveNextId } from "../../utils/id";
 import {
   PROJECTS_REQUEST,
   PROJECTS_SUCCESS,
@@ -30,10 +31,17 @@ export const fetchProjects = () => async (dispatch, getState) => {
 };
 
 // 2. Create a new project
-export const addProject = (projectData) => async (dispatch) => {
+export const addProject = (projectData) => async (dispatch, getState) => {
   dispatch({ type: PROJECTS_REQUEST });
   try {
+    const id =
+      projectData.id ||
+      (await resolveNextId(
+        getState().projects.items,
+        async () => (await axiosClient.get("/projects")).data
+      ));
     const newProject = {
+      id,
       ...projectData,
       createdAt: projectData.createdAt || new Date().toISOString().split("T")[0],
     };

@@ -1,5 +1,6 @@
 import axiosClient from "../../api/axiosClient";
 import { wait } from "../../utils/delay";
+import { resolveNextId } from "../../utils/id";
 import {
   TEAM_REQUEST,
   TEAM_SUCCESS,
@@ -30,10 +31,20 @@ export const fetchMembers = () => async (dispatch, getState) => {
 };
 
 // 2. Add a new team member
-export const addMember = (memberData) => async (dispatch) => {
+export const addMember = (memberData) => async (dispatch, getState) => {
   dispatch({ type: TEAM_REQUEST });
   try {
-    const response = await axiosClient.post("/members", memberData);
+    const id =
+      memberData.id ||
+      (await resolveNextId(
+        getState().team.items,
+        async () => (await axiosClient.get("/members")).data
+      ));
+    const newMember = {
+      id,
+      ...memberData,
+    };
+    const response = await axiosClient.post("/members", newMember);
     dispatch({ type: ADD_MEMBER_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: TEAM_FAILURE, payload: getErrorMessage(error) });
