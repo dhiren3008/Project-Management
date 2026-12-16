@@ -54,3 +54,41 @@ export const validateMember = (values) => {
 
   return errors;
 };
+
+const ALLOWED_TASK_STATUSES = ["Todo", "In Progress", "Done"];
+
+export const validateTask = (values) => {
+  const errors = {};
+  const title = values.title ? values.title.trim() : "";
+  const description = values.description ? values.description.trim() : "";
+
+  if (!title) {
+    errors.title = "Task title is required.";
+  } else if (title.length < 3) {
+    errors.title = "Task title must be at least 3 characters.";
+  }
+
+  if (!description) {
+    errors.description = "Description is required.";
+  } else if (description.length < 5) {
+    errors.description = "Description must be at least 5 characters.";
+  }
+
+  if (!values.projectId) {
+    errors.projectId = "Please select a project.";
+  }
+
+  if (!values.assigneeId) {
+    errors.assigneeId = "Please assign a team member.";
+  }
+
+  if (!ALLOWED_TASK_STATUSES.includes(values.status)) {
+    errors.status = "Please select a valid task status.";
+  }
+
+  if (!values.dueDate) {
+    errors.dueDate = "Due date is required.";
+  }
+
+  return errors;
+};
