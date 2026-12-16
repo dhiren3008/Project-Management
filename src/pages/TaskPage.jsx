@@ -45,9 +45,19 @@ const statusStyles = {
 
 const TaskPage = () => {
   const dispatch = useDispatch();
-  const { items: tasks, loading, error } = useSelector((state) => state.tasks);
-  const { items: projects } = useSelector((state) => state.projects);
-  const { items: members } = useSelector((state) => state.team);
+  const {
+    items: tasks,
+    loading: tasksLoading,
+    error,
+  } = useSelector((state) => state.tasks);
+  const { items: projects, loading: projectsLoading } = useSelector(
+    (state) => state.projects
+  );
+  const { items: members, loading: membersLoading } = useSelector(
+    (state) => state.team
+  );
+
+  const isLoading = tasksLoading || projectsLoading || membersLoading;
 
   // Modal & pagination state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -197,24 +207,41 @@ const TaskPage = () => {
         </button>
       </div>
 
-      {/* 4 Horizontal Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {statCards.map((stat) => {
-          const Icon = stat.icon;
-          return (
+      {/* 4 Horizontal Stats Cards (Skeleton while loading) */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
-              key={stat.label}
-              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
+              key={index}
+              className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-2 animate-pulse"
             >
-              <div className="flex items-center justify-between text-[#0F1E33]/65">
-                <span className="text-xs font-medium">{stat.label}</span>
-                <Icon className="h-4 w-4 text-[#B8945B]" />
+              <div className="flex items-center justify-between">
+                <div className="h-3.5 w-24 bg-slate-200 rounded" />
+                <div className="h-4 w-4 bg-slate-200 rounded" />
               </div>
-              <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
+              <div className="h-7 w-12 bg-slate-200 rounded" />
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {statCards.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <div
+                key={stat.label}
+                className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-4 space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-[#0F1E33]/65">
+                  <span className="text-xs font-medium">{stat.label}</span>
+                  <Icon className="h-4 w-4 text-[#B8945B]" />
+                </div>
+                <p className="text-2xl font-bold text-[#0F1E33]">{stat.value}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Search, Filter, and Sort Bar */}
       <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-3.5 space-y-3">
@@ -333,7 +360,7 @@ const TaskPage = () => {
       )}
 
       {/* Loading Skeleton or Task Cards */}
-      {loading ? (
+      {isLoading ? (
         <TaskSkeleton />
       ) : sortedTasks.length === 0 ? (
         <div className="bg-[#FCFBF7] rounded-xl border border-[#0F1E33]/10 p-8 text-center text-sm text-[#0F1E33]/60">
