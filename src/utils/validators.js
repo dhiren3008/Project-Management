@@ -27,6 +27,7 @@ export const validateProject = (values) => {
 
 // Simple email format check for beginner-friendly validation
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_MEMBER_STATUSES = ["Active", "On Leave", "Inactive"];
 
 export const validateMember = (values) => {
   const errors = {};
@@ -50,6 +51,10 @@ export const validateMember = (values) => {
     errors.email = "Email is required.";
   } else if (!EMAIL_REGEX.test(email)) {
     errors.email = "Please enter a valid email address.";
+  }
+
+  if (!ALLOWED_MEMBER_STATUSES.includes(values.status)) {
+    errors.status = "Please select a valid activity status.";
   }
 
   return errors;

@@ -21,3 +21,10 @@ export const TASKS_FAILURE = "TASKS_FAILURE";
 export const ADD_TASK_SUCCESS = "ADD_TASK_SUCCESS";
 export const UPDATE_TASK_SUCCESS = "UPDATE_TASK_SUCCESS";
 export const DELETE_TASK_SUCCESS = "DELETE_TASK_SUCCESS";
+
+// Auth action types
+export const LOGIN_REQUEST = "LOGIN_REQUEST";
+export const LOGIN_SUCCESS = "LOGIN_SUCCESS";
+export const LOGIN_FAILURE = "LOGIN_FAILURE";
+export const LOGOUT = "LOGOUT";
+export const CLEAR_AUTH_ERROR = "CLEAR_AUTH_ERROR";
