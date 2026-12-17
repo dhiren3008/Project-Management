@@ -397,7 +397,7 @@
       "description": "Split chart vendor dependencies to reduce initial bundle load.",
       "projectId": "14",
       "assigneeId": "7",
-      "status": "Todo",
+      "status": "In Progress",
       "dueDate": "2027-01-05"
     },
     {
