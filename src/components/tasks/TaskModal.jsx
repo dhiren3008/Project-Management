@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { validateTask } from "../../utils/validators";
+import { getTodayDate } from "../../utils/date";
+import { FIELD_LIMITS, validateTask } from "../../utils/validators";
 import Modal from "../common/Modal";
 
 const TaskModal = ({
@@ -19,21 +20,45 @@ const TaskModal = ({
     dueDate: editingTask?.dueDate || "",
   });
   const [errors, setErrors] = useState({});
+  const [dirty, setDirty] = useState({});
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+
+  const today = getTodayDate();
+  const initialDueDate = editingTask?.dueDate || "";
+  const validationOptions = {
+    isEditing: Boolean(editingTask),
+    initialDueDate,
+    today,
+  };
+  const minDueDate =
+    !editingTask || !initialDueDate || initialDueDate >= today
+      ? today
+      : undefined;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    setDirty((prev) => ({ ...prev, [name]: true }));
 
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
+  const handleBlur = (e) => {
+    if (isViewOnly) return;
+    const { name } = e.target;
+    if (!dirty[name] && !hasSubmitted) return;
+    const fieldErrors = validateTask(formData, validationOptions);
+    setErrors((prev) => ({ ...prev, [name]: fieldErrors[name] || "" }));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (isViewOnly) return;
+    setHasSubmitted(true);
 
-    const validationErrors = validateTask(formData);
+    const validationErrors = validateTask(formData, validationOptions);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
@@ -65,14 +90,21 @@ const TaskModal = ({
       titleId="task-modal-title"
     >
       {/* Task Form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label
-            htmlFor="task-title"
-            className="block text-sm font-medium text-[#0F1E33] mb-1"
-          >
-            Task Title
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="task-title"
+              className="block text-sm font-medium text-[#0F1E33]"
+            >
+              Task Title
+            </label>
+            {!isViewOnly && (
+              <span className="text-[11px] text-[#0F1E33]/50 tabular-nums">
+                {formData.title.length}/{FIELD_LIMITS.TASK_TITLE_MAX}
+              </span>
+            )}
+          </div>
           <input
             id="task-title"
             data-autofocus={!isViewOnly ? true : undefined}
@@ -80,11 +112,15 @@ const TaskModal = ({
             name="title"
             value={formData.title}
             onChange={handleChange}
+            onBlur={handleBlur}
+            maxLength={FIELD_LIMITS.TASK_TITLE_MAX}
             disabled={isViewOnly}
             aria-invalid={Boolean(errors.title)}
             aria-describedby={errors.title ? "task-title-error" : undefined}
             placeholder="e.g. Design dashboard sidebar"
-            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+            className={`w-full rounded-lg border px-3 py-2 text-sm ${
+              errors.title ? "border-red-500" : "border-[#0F1E33]/20"
+            } ${fieldStyle}`}
           />
           {errors.title && (
             <p id="task-title-error" className="mt-1 text-xs text-red-600">
@@ -106,12 +142,15 @@ const TaskModal = ({
               name="projectId"
               value={formData.projectId}
               onChange={handleChange}
+              onBlur={handleBlur}
               disabled={isViewOnly}
               aria-invalid={Boolean(errors.projectId)}
               aria-describedby={
                 errors.projectId ? "task-project-error" : undefined
               }
-              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+              className={`w-full rounded-lg border px-3 py-2 text-sm ${
+                errors.projectId ? "border-red-500" : "border-[#0F1E33]/20"
+              } ${fieldStyle}`}
             >
               <option value="">Select a project</option>
               {projects.map((project) => (
@@ -139,12 +178,15 @@ const TaskModal = ({
               name="assigneeId"
               value={formData.assigneeId}
               onChange={handleChange}
+              onBlur={handleBlur}
               disabled={isViewOnly}
               aria-invalid={Boolean(errors.assigneeId)}
               aria-describedby={
                 errors.assigneeId ? "task-assignee-error" : undefined
               }
-              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+              className={`w-full rounded-lg border px-3 py-2 text-sm ${
+                errors.assigneeId ? "border-red-500" : "border-[#0F1E33]/20"
+              } ${fieldStyle}`}
             >
               <option value="">Select team member</option>
               {members.map((member) => {
@@ -186,10 +228,13 @@ const TaskModal = ({
               name="status"
               value={formData.status}
               onChange={handleChange}
+              onBlur={handleBlur}
               disabled={isViewOnly}
               aria-invalid={Boolean(errors.status)}
               aria-describedby={errors.status ? "task-status-error" : undefined}
-              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+              className={`w-full rounded-lg border px-3 py-2 text-sm ${
+                errors.status ? "border-red-500" : "border-[#0F1E33]/20"
+              } ${fieldStyle}`}
             >
               <option value="Todo">Todo</option>
               <option value="In Progress">In Progress</option>
@@ -214,13 +259,17 @@ const TaskModal = ({
               type="date"
               name="dueDate"
               value={formData.dueDate}
+              min={minDueDate}
               onChange={handleChange}
+              onBlur={handleBlur}
               disabled={isViewOnly}
               aria-invalid={Boolean(errors.dueDate)}
               aria-describedby={
                 errors.dueDate ? "task-due-date-error" : undefined
               }
-              className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+              className={`w-full rounded-lg border px-3 py-2 text-sm ${
+                errors.dueDate ? "border-red-500" : "border-[#0F1E33]/20"
+              } ${fieldStyle}`}
             />
             {errors.dueDate && (
               <p id="task-due-date-error" className="mt-1 text-xs text-red-600">
@@ -231,25 +280,36 @@ const TaskModal = ({
         </div>
 
         <div>
-          <label
-            htmlFor="task-description"
-            className="block text-sm font-medium text-[#0F1E33] mb-1"
-          >
-            Description
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label
+              htmlFor="task-description"
+              className="block text-sm font-medium text-[#0F1E33]"
+            >
+              Description
+            </label>
+            {!isViewOnly && (
+              <span className="text-[11px] text-[#0F1E33]/50 tabular-nums">
+                {formData.description.length}/{FIELD_LIMITS.DESCRIPTION_MAX}
+              </span>
+            )}
+          </div>
           <textarea
             id="task-description"
             name="description"
             rows={isViewOnly ? 4 : 3}
             value={formData.description}
             onChange={handleChange}
+            onBlur={handleBlur}
+            maxLength={FIELD_LIMITS.DESCRIPTION_MAX}
             disabled={isViewOnly}
             aria-invalid={Boolean(errors.description)}
             aria-describedby={
               errors.description ? "task-description-error" : undefined
             }
             placeholder="Describe what needs to be done..."
-            className={`w-full rounded-lg border border-[#0F1E33]/20 px-3 py-2 text-sm ${fieldStyle}`}
+            className={`w-full rounded-lg border px-3 py-2 text-sm ${
+              errors.description ? "border-red-500" : "border-[#0F1E33]/20"
+            } ${fieldStyle}`}
           />
           {errors.description && (
             <p

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CheckSquare, ChevronDown, Eye, Mail, Pencil, Trash2 } from "lucide-react";
+import { CheckSquare, ChevronDown, Eye, Mail, Pencil, Phone, Trash2 } from "lucide-react";
 
 const statusStyles = {
   Active: {
@@ -43,6 +43,7 @@ const TeamTable = ({
               <th className="py-3 px-4">Role</th>
               <th className="py-3 px-4">Status</th>
               <th className="py-3 px-4">Email</th>
+              <th className="py-3 px-4">Phone</th>
               <th className="py-3 px-4">Workload</th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
@@ -113,6 +114,14 @@ const TeamTable = ({
                   <div className="inline-flex items-center gap-1.5">
                     <Mail className="h-3.5 w-3.5 text-[#B8945B] shrink-0" />
                     <span title={member.email}>{member.email}</span>
+                  </div>
+                </td>
+
+                {/* Phone */}
+                <td className="py-3 px-4 whitespace-nowrap text-[#0F1E33]/75 tabular-nums">
+                  <div className="inline-flex items-center gap-1.5">
+                    <Phone className="h-3.5 w-3.5 text-[#B8945B] shrink-0" />
+                    <span>{member.phone || "—"}</span>
                   </div>
                 </td>
 

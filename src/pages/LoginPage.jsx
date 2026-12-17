@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { clearAuthError, loginUser } from "../redux/actions/authActions";
 import { useToast } from "../utils/useToast";
+import { FIELD_LIMITS, validateLogin } from "../utils/validators";
 import loginShowcaseImg from "../assets/login-showcase.jpg";
 
 // Keep both login roles in one config list so the UI stays DRY and easy to extend
@@ -89,25 +90,31 @@ const LoginPage = () => {
     }
   };
 
+  const handleEmailBlur = () => {
+    const fieldErrors = validateLogin({ email, password });
+    setEmailError(fieldErrors.email || "");
+  };
+
+  const handlePasswordBlur = () => {
+    const fieldErrors = validateLogin({ email, password });
+    setPasswordError(fieldErrors.password || "");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setEmailError("");
     setPasswordError("");
 
-    let hasError = false;
-    if (!email.trim()) {
-      setEmailError("Please enter a valid workspace email address.");
-      hasError = true;
+    const validationErrors = validateLogin({ email, password });
+    if (Object.keys(validationErrors).length > 0) {
+      setEmailError(validationErrors.email || "");
+      setPasswordError(validationErrors.password || "");
+      return;
     }
-    if (!password) {
-      setPasswordError("Please enter your password.");
-      hasError = true;
-    }
-    if (hasError) return;
 
     const success = await dispatch(
       loginUser({
-        email,
+        email: email.trim(),
         password,
         role: selectedRole,
       })
@@ -209,10 +216,15 @@ const LoginPage = () => {
                       setEmail(e.target.value);
                       if (emailError) setEmailError("");
                     }}
+                    onBlur={handleEmailBlur}
+                    maxLength={FIELD_LIMITS.EMAIL_MAX}
                     placeholder={activeRole.demoEmail}
                     inputMode="email"
                     autoComplete="email"
-                    className="w-full pl-10 pr-3.5 py-2.5 rounded-[10px] bg-white border border-[#C5C5D3] text-sm text-[#1A1C1B] placeholder:text-[#444651]/60 focus:border-[#00236F] focus:ring-2 focus:ring-[#00236F]/15 focus:outline-none transition-colors"
+                    aria-invalid={Boolean(emailError)}
+                    className={`w-full pl-10 pr-3.5 py-2.5 rounded-[10px] bg-white border text-sm text-[#1A1C1B] placeholder:text-[#444651]/60 focus:border-[#00236F] focus:ring-2 focus:ring-[#00236F]/15 focus:outline-none transition-colors ${
+                      emailError ? "border-[#BA1A1A]" : "border-[#C5C5D3]"
+                    }`}
                   />
                 </div>
                 {emailError && (
@@ -243,9 +255,14 @@ const LoginPage = () => {
                       setPassword(e.target.value);
                       if (passwordError) setPasswordError("");
                     }}
+                    onBlur={handlePasswordBlur}
+                    maxLength={FIELD_LIMITS.PASSWORD_MAX}
                     placeholder="Enter your password"
                     autoComplete="current-password"
-                    className="w-full pl-10 pr-11 py-2.5 rounded-[10px] bg-white border border-[#C5C5D3] text-sm text-[#1A1C1B] placeholder:text-[#444651]/60 focus:border-[#00236F] focus:ring-2 focus:ring-[#00236F]/15 focus:outline-none transition-colors"
+                    aria-invalid={Boolean(passwordError)}
+                    className={`w-full pl-10 pr-11 py-2.5 rounded-[10px] bg-white border text-sm text-[#1A1C1B] placeholder:text-[#444651]/60 focus:border-[#00236F] focus:ring-2 focus:ring-[#00236F]/15 focus:outline-none transition-colors ${
+                      passwordError ? "border-[#BA1A1A]" : "border-[#C5C5D3]"
+                    }`}
                   />
                   <button
                     type="button"

@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Mail,
   Pencil,
+  Phone,
   Plus,
   Table2,
   Trash2,
@@ -540,6 +541,14 @@ const TeamPage = () => {
                       </span>
                     </div>
 
+                    {/* Phone */}
+                    {member.phone && (
+                      <div className="flex items-center gap-1.5 text-xs text-[#0F1E33]/70 tabular-nums">
+                        <Phone className="h-3.5 w-3.5 text-[#B8945B] shrink-0" />
+                        <span>{member.phone}</span>
+                      </div>
+                    )}
+
                     {/* Assigned Workload Indicator */}
                     <Link
                       to={`/tasks?assignee=${member.id}`}
@@ -613,6 +622,7 @@ const TeamPage = () => {
           onClose={() => setIsModalOpen(false)}
           onSave={handleSaveMember}
           editingMember={editingMember}
+          members={members}
           isViewOnly={isViewOnly}
         />
       )}

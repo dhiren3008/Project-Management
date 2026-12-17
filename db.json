@@ -133,6 +133,7 @@
       "name": "Aarav Sharma",
       "role": "Frontend Developer",
       "email": "aarav@example.com",
+      "phone": "9876543210",
       "status": "Active"
     },
     {
@@ -140,6 +141,7 @@
       "name": "Priya Patel",
       "role": "UI/UX Designer",
       "email": "priya@example.com",
+      "phone": "9876543211",
       "status": "Active"
     },
     {
@@ -147,6 +149,7 @@
       "name": "Rohan Verma",
       "role": "Backend Developer",
       "email": "rohan@example.com",
+      "phone": "9876543212",
       "status": "On Leave"
     },
     {
@@ -154,6 +157,7 @@
       "name": "Sneha Nair",
       "role": "QA Engineer",
       "email": "sneha@example.com",
+      "phone": "9876543213",
       "status": "Active"
     },
     {
@@ -161,6 +165,7 @@
       "name": "Kabir Mehta",
       "role": "Project Manager",
       "email": "kabir@example.com",
+      "phone": "9876543214",
       "status": "Inactive"
     },
     {
@@ -168,6 +173,7 @@
       "name": "Ananya Iyer",
       "role": "Full Stack Developer",
       "email": "ananya@example.com",
+      "phone": "9876543215",
       "status": "Active"
     },
     {
@@ -175,6 +181,7 @@
       "name": "Vikram Joshi",
       "role": "DevOps Engineer",
       "email": "vikram@example.com",
+      "phone": "9876543216",
       "status": "Active"
     },
     {
@@ -182,6 +189,7 @@
       "name": "Meera Kulkarni",
       "role": "Product Designer",
       "email": "meera@example.com",
+      "phone": "9876543217",
       "status": "Active"
     },
     {
@@ -189,6 +197,7 @@
       "name": "Siddharth Rao",
       "role": "Backend Developer",
       "email": "siddharth@example.com",
+      "phone": "9876543218",
       "status": "Active"
     },
     {
@@ -196,6 +205,7 @@
       "name": "Ishita Deshmukh",
       "role": "QA Engineer",
       "email": "ishita@example.com",
+      "phone": "9876543219",
       "status": "On Leave"
     },
     {
@@ -203,6 +213,7 @@
       "name": "Arjun Malhotra",
       "role": "Tech Lead",
       "email": "arjun@example.com",
+      "phone": "9876543220",
       "status": "Active"
     },
     {
@@ -210,6 +221,7 @@
       "name": "Neha Kapoor",
       "role": "Frontend Developer",
       "email": "neha@example.com",
+      "phone": "9876543221",
       "status": "Active"
     },
     {
@@ -217,6 +229,7 @@
       "name": "Devansh Bansal",
       "role": "Mobile Developer",
       "email": "devansh@example.com",
+      "phone": "9876543222",
       "status": "Active"
     },
     {
@@ -224,6 +237,7 @@
       "name": "Tanya Chatterjee",
       "role": "Data Analyst",
       "email": "tanya@example.com",
+      "phone": "9876543223",
       "status": "On Leave"
     },
     {
@@ -231,6 +245,7 @@
       "name": "Karan Khanna",
       "role": "Security Engineer",
       "email": "karan@example.com",
+      "phone": "9876543224",
       "status": "Active"
     },
     {
@@ -238,6 +253,7 @@
       "name": "Riya Sen",
       "role": "UI/UX Designer",
       "email": "riya@example.com",
+      "phone": "9876543225",
       "status": "Active"
     },
     {
@@ -245,12 +261,14 @@
       "name": "Nikhil Menon",
       "role": "Scrum Master",
       "email": "nikhil@example.com",
+      "phone": "9876543226",
       "status": "Inactive"
     },
     {
       "name": "Aniket M",
       "role": "FullStack dev",
       "email": "ani@gmail.com",
+      "phone": "9876543227",
       "status": "Active",
       "id": "WzZijPxB4zs"
     }
@@ -344,7 +362,7 @@
       "projectId": "10",
       "assigneeId": "14",
       "status": "Done",
-      "dueDate": "2026-12-10"
+      "dueDate": "2026-12-30"
     },
     {
       "id": "11",
