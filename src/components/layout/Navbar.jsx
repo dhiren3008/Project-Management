@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Calendar, LogOut, Menu } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { logoutUser } from "../../redux/actions/authActions";
 import { useToast } from "../../utils/useToast";
+import LogoutConfirmModal from "./LogoutConfirmModal";
 
 const routeMeta = {
   "/": { title: "Dashboard", section: "Overview" },
@@ -26,13 +28,15 @@ const Navbar = ({ isSidebarOpen = false, onMenuClick }) => {
   const { addToast } = useToast();
   const { user } = useSelector((state) => state.auth);
   const { pathname } = useLocation();
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const current = routeMeta[pathname] || {
     title: "Page Not Found",
     section: "Workspace",
   };
   const todayLabel = formatTodayLabel();
 
-  const handleLogout = () => {
+  const handleConfirmLogout = () => {
+    setIsLogoutModalOpen(false);
     dispatch(logoutUser());
     addToast({
       type: "success",
@@ -43,7 +47,8 @@ const Navbar = ({ isSidebarOpen = false, onMenuClick }) => {
   };
 
   return (
-    <header className="h-14 bg-[#FCFBF7]/95 backdrop-blur-md border-b border-[#0F1E33]/10 px-4 md:px-6 flex items-center justify-between gap-3 shrink-0">
+    <>
+      <header className="h-14 bg-[#FCFBF7]/95 backdrop-blur-md border-b border-[#0F1E33]/10 px-4 md:px-6 flex items-center justify-between gap-3 shrink-0">
       <div className="flex items-center gap-3 min-w-0">
         {/* Hamburger button only visible on small screens */}
         <button
@@ -94,7 +99,7 @@ const Navbar = ({ isSidebarOpen = false, onMenuClick }) => {
             </span>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setIsLogoutModalOpen(true)}
               aria-label="Log out"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#0F1E33]/15 text-xs font-medium text-[#0F1E33] hover:bg-[#F4F0E8] transition-colors cursor-pointer"
             >
@@ -104,7 +109,15 @@ const Navbar = ({ isSidebarOpen = false, onMenuClick }) => {
           </div>
         )}
       </div>
-    </header>
+      </header>
+
+      <LogoutConfirmModal
+        isOpen={isLogoutModalOpen}
+        userName={user?.name}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleConfirmLogout}
+      />
+    </>
   );
 };
 
